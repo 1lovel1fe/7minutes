@@ -53,7 +53,7 @@ nav.tabs button.on{color:var(--blue)}
 .fab svg{width:28px;height:28px;stroke:#fff;stroke-width:3;fill:none;stroke-linecap:round}
 .muted{color:var(--mut)}
 .small{font-size:14px}
-input[type=text],input[type=number],input[type=search],select,textarea{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:8px 12px;font-size:16px}
+input[type=text],input[type=password],input[type=number],input[type=search],select,textarea{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:8px 12px;font-size:16px}
 textarea{min-height:110px;resize:vertical}
 label.f{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -82,9 +82,24 @@ label.f{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
 .av{width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
 .inbox{background:var(--card);border-radius:16px;padding:6px 14px;margin:0 0 14px}
 .inbox li{display:flex;gap:10px;align-items:center;padding:8px 0}
+.wel{max-width:440px;margin:0 auto;padding:36px 0 40px;display:grid;gap:16px;text-align:center}
+.wel h1{font-size:46px;color:var(--blue)}
+.wel p{margin:0}
+.logo{width:96px;height:96px;border-radius:24px;background:#1b5fd6;margin:0 auto;display:grid;place-items:center;position:relative;color:#fff;font:800 64px/1 "Barlow Condensed",sans-serif}
+.logo i{position:absolute;bottom:16px;left:30px;right:30px;height:6px;border-radius:9px;background:var(--acc)}
+.logo span{margin-top:-8px}
+.langs,.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seg{grid-template-columns:1fr 1fr;background:var(--card);padding:4px;border-radius:99px}
+.langs button{min-height:48px;border-radius:14px;background:var(--card);font-weight:600;border:2px solid transparent}
+.langs button.on{border-color:var(--blue);color:var(--blue)}
+.seg button{min-height:44px;border-radius:99px;font-weight:700;color:var(--mut)}
+.seg button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 4px #0002}
+.wf{display:grid;gap:12px;text-align:start}
+.btn.big{min-height:54px;font-size:18px;width:100%}
+.btn:disabled{opacity:.6}
 .toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:600;z-index:40}
 </style>
-<div id="app"><header class="top"><h1>7 minutes</h1></header><p class="muted">Laden…</p></div>
+<div id="app"><header class="top"><h1>7 minutes</h1></header><p class="muted">…</p></div>
 <nav class="tabs" id="tabs"></nav>
 
 <style>
@@ -221,83 +236,135 @@ const ICO={
  shuf:'<svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>'
 };
 
-/* ---------- exercise library ---------- */
-const CATS={kracht:'Kracht',rek:'Rekken en yoga',cardio:'Cardio',andere:'Andere'};
-const PLEK={grond:'Grond',staand:'Staand',object:'Met object'};
-// [id, naam, cat, plek, pose, nodig, flip, stappen]
-const EX0=[
-['klapsprongen','Klapsprongen','cardio','staand','sprong','',0,'Sta met je voeten bij elkaar en je armen langs je lichaam.|Spring je benen wijd en tik je handen boven je hoofd tegen elkaar.|Spring terug naar de beginhouding en houd het tempo hoog.'],
-['opdrukken','Opdrukken','kracht','grond','opdruk','',0,'Handen iets breder dan je schouders, lichaam in één rechte lijn.|Zak tot je borst bijna de grond raakt.|Duw jezelf krachtig terug omhoog. Te zwaar? Zet je knieën neer.'],
-['hurkzitten','Hurkzitten','kracht','staand','hurk','',0,'Voeten op heupbreedte, armen naar voren.|Zak met je billen naar achteren alsof je gaat zitten.|Knieën boven je tenen houden en terug omhoog duwen via je hielen.'],
-['crunch','Crunch','kracht','grond','crunch','',0,'Lig op je rug met je knieën gebogen en voeten plat.|Krul je schouders van de grond met je buikspieren.|Langzaam terug zonder aan je nek te trekken.'],
-['onderarmplank','Onderarmplanken','kracht','grond','plank','',0,'Steun op je onderarmen, ellebogen onder je schouders.|Span buik en billen aan, lichaam in een rechte lijn.|Rustig doorademen en vasthouden.'],
-['stoelzakken','Stoelzakken','kracht','object','stoel','stoel',0,'Zet je handen op de rand van een stevige stoel, vingers naar voren.|Buig je ellebogen en zak je billen richting de grond.|Duw jezelf weer omhoog met je triceps.'],
-['beenstrekken','Been strekken','rek','grond','benen','',0,'Lig op je rug met beide benen gestrekt.|Breng één been gestrekt omhoog en trek het zacht naar je toe.|Voel de rek achter in je bovenbeen en wissel halverwege.'],
-['burpee4','4-tel burpees','cardio','grond','opdruk','',0,'Zak door je knieën en zet je handen op de grond.|Spring je voeten naar achteren in plankhouding.|Spring je voeten terug naar je handen en kom omhoog.'],
-['plankL','Links planken','kracht','grond','zijplank','',1,'Lig op je linkerzij en steun op je linkeronderarm.|Til je heupen op tot je lichaam een rechte lijn vormt.|Houd vast en adem rustig door.'],
-['plankR','Rechts planken','kracht','grond','zijplank','',0,'Lig op je rechterzij en steun op je rechteronderarm.|Til je heupen op tot je lichaam een rechte lijn vormt.|Houd vast en adem rustig door.'],
-['snoek','Snoekpush-ups','kracht','grond','opdruk','',0,'Start in plankhouding en loop je voeten iets naar voren, heupen hoog.|Buig je ellebogen en breng je hoofd richting de grond.|Duw terug omhoog, vooral met je schouders.'],
-['sumo','Sumo hurken','kracht','staand','hurk','',0,'Zet je voeten wijd met je tenen naar buiten.|Zak diep door je knieën met een rechte rug.|Duw terug omhoog en knijp je billen samen.'],
-['bergklim','Bergbeklimmer','cardio','grond','klimmer','',0,'Start in hoge plank met je handen onder je schouders.|Trek afwisselend je knieën snel naar je borst.|Houd je heupen laag en stabiel.'],
-['muurzit','Muurzitten','kracht','object','muur','muur',0,'Zet je rug plat tegen een muur.|Glijd omlaag tot je knieën een hoek van 90 graden maken.|Houd vast, voeten plat op de grond.'],
-['joggen','Stilstaand joggen','cardio','staand','rennen','',0,'Jog op de plek en til je knieën op.|Zwaai je armen actief mee.|Land zacht op je voorvoeten.'],
-['uitval','Uitvalspassen','kracht','staand','lunge','',0,'Stap met één been ver naar voren.|Zak tot je achterste knie bijna de grond raakt.|Duw terug en wissel van been.'],
-['draaiopdruk','Draaiend opdrukken','kracht','grond','zijplank','',0,'Doe een push-up.|Draai in de bovenste positie open naar een zijplank, arm naar het plafond.|Terug naar plank en wissel van kant.'],
-['optrekken','Optrekken','kracht','object','stang','optrekstang',0,'Hang aan een stang met je handpalmen van je af.|Trek jezelf omhoog tot je kin boven de stang komt.|Laat je gecontroleerd zakken.'],
-['kuitL','Kuitoptrekken (links)','kracht','object','kuit','traptrede',0,'Sta met de bal van je linkervoet op een trede, hiel vrij.|Kom zo hoog mogelijk op je tenen.|Laat je hiel langzaam onder de trede zakken.'],
-['kuitR','Kuitoptrekken (rechts)','kracht','object','kuit','traptrede',1,'Sta met de bal van je rechtervoet op een trede, hiel vrij.|Kom zo hoog mogelijk op je tenen.|Laat je hiel langzaam onder de trede zakken.'],
-['vloerdips','Vloer dips','kracht','grond','crunch','',0,'Zit op de grond, handen achter je, vingers naar je billen.|Til je billen op.|Buig en strek je ellebogen.'],
-['hogeplank','Hoge plank','kracht','grond','opdruk','',0,'Steun op gestrekte armen, handen onder je schouders.|Lichaam in één lijn van hoofd tot hielen.|Houd vast en adem door.'],
-['kindhouding','Kindhouding','rek','grond','kind','',0,'Kniel en zak met je billen naar je hielen.|Strek je armen ver voor je uit op de grond.|Ontspan je rug en adem diep.'],
-['burpeeLicht','Geen push-up burpees','cardio','grond','sprong','',0,'Hurk en zet je handen neer.|Stap of spring naar achteren en weer terug.|Kom omhoog en spring met je armen omhoog.'],
-['hurkstoot','Hurkstoten','cardio','staand','hurk','',0,'Zak in een hurkzit.|Spring explosief omhoog.|Land zacht en zak meteen weer door.'],
-['omglunge','Omgekeerde lunges','kracht','staand','lunge','',1,'Stap met één been naar achteren.|Zak tot beide knieën ongeveer 90 graden maken.|Kom terug en wissel van been.'],
-['touw','Touwtjespringen','cardio','object','sprong','springtouw',0,'Houd de handvatten op heuphoogte.|Draai het touw vanuit je polsen.|Spring laag met beide voeten tegelijk.'],
-['armV','Voorwaartse arm cirkels','rek','staand','schouder','',0,'Strek je armen opzij.|Maak kleine cirkels naar voren.|Maak de cirkels langzaam groter.'],
-['armA','Achterwaartse arm cirkels','rek','staand','schouder','',0,'Strek je armen opzij.|Maak kleine cirkels naar achteren.|Maak de cirkels langzaam groter.'],
-['kettlebell','Kettlebell deadliften','kracht','object','gewicht','kettlebell',0,'Kettlebell tussen je voeten, voeten op heupbreedte.|Scharnier vanuit je heupen met een rechte rug en pak hem vast.|Kom omhoog door je heupen naar voren te duwen.'],
-['curls','Afwisselende bicepscurls','kracht','object','gewicht','halters',0,'Sta rechtop met een halter in elke hand.|Buig om de beurt een arm en breng het gewicht naar je schouder.|Langzaam laten zakken, ellebogen naast je lichaam.'],
-['gespL','Gespleten hurkzit (links)','kracht','staand','lunge','',0,'Linkervoet voor, rechtervoet ver achter.|Zak recht omlaag.|Duw terug omhoog via je voorste hiel.'],
-['gespR','Gespleten hurkzit (rechts)','kracht','staand','lunge','',1,'Rechtervoet voor, linkervoet ver achter.|Zak recht omlaag.|Duw terug omhoog via je voorste hiel.'],
-['bulgL','Bulgaarse gespleten hurkzit (links)','kracht','object','lunge','stoel of bank',0,'Leg je rechtervoet achter je op een stoel.|Zak op je linkerbeen.|Duw terug omhoog.'],
-['bulgR','Bulgaarse gespleten hurkzit (rechts)','kracht','object','lunge','stoel of bank',1,'Leg je linkervoet achter je op een stoel.|Zak op je rechterbeen.|Duw terug omhoog.'],
-['pistL','Pistoolzit (links)','kracht','staand','hurk','',0,'Sta op je linkerbeen, rechterbeen naar voren.|Zak zo diep als je beheerst kunt.|Kom terug omhoog. Houd je eventueel vast.'],
-['pistR','Pistoolzit (rechts)','kracht','staand','hurk','',1,'Sta op je rechterbeen, linkerbeen naar voren.|Zak zo diep als je beheerst kunt.|Kom terug omhoog. Houd je eventueel vast.'],
-['terugtrap','Geknielde terugtrap','kracht','grond','klimmer','',0,'Sta op handen en knieën.|Trap één been naar achteren en omhoog.|Wissel halverwege van been.'],
-['schouderV','Voorwaartse schouder draaiing','rek','staand','schouder','',0,'Laat je armen ontspannen hangen.|Draai je schouders in grote cirkels naar voren.|Rustig en ruim bewegen.'],
-['schouderA','Achterwaartse schouder draaiing','rek','staand','schouder','',0,'Laat je armen ontspannen hangen.|Draai je schouders in grote cirkels naar achteren.|Rustig en ruim bewegen.'],
-['schoudersop','Schouders ophalen','rek','staand','schouder','',0,'Trek je schouders op naar je oren.|Even vasthouden.|Laat ze ontspannen zakken.'],
-['kin','Kin instoppen','rek','staand','nek','',0,'Kijk recht vooruit.|Schuif je kin naar achteren, een dubbele kin maken.|Even vasthouden en loslaten.'],
-['hoofddraai','Hoofd draaiingen','rek','staand','nek','',0,'Ontspan je schouders.|Draai je hoofd rustig naar links en rechts.|Beweeg binnen een comfortabel bereik.'],
-['achternek','Achternek rekken','rek','staand','nek','',0,'Leg je handen achter je hoofd.|Breng je kin zacht naar je borst.|Voel de rek in je nek en adem rustig.'],
-['nekL','Linker nekrekking','rek','staand','nek','',1,'Kantel je hoofd naar je linkerschouder.|Leg je linkerhand er licht op.|Rechterschouder laag houden.'],
-['nekR','Rechter nekrekking','rek','staand','nek','',0,'Kantel je hoofd naar je rechterschouder.|Leg je rechterhand er licht op.|Linkerschouder laag houden.'],
-['nekV','Voor nekrekking','rek','staand','nek','',0,'Breng je kin naar je borst.|Laat het gewicht van je hoofd het werk doen.|Adem rustig door.']
-];
-const BASE={};for(const[id,n,c,p,pose,obj,f,t]of EX0)BASE[id]={id,n,c,p,pose,obj,f:!!f,t:t.split('|')};
+/* ---------- taal ---------- */
+const LANGS={nl:'Nederlands',en:'English',pt:'Português'};
+const VOICE={nl:'nl-NL',en:'en-GB',pt:'pt-PT'};
+let LANG=(()=>{try{const l=localStorage.getItem('7min.lang');if(LANGS[l])return l}catch(e){}const n=(navigator.language||'').slice(0,2);return LANGS[n]?n:'en'})();
+const T=(nl,en,pt)=>({nl,en,pt})[LANG]??nl;
+const setLang=l=>{if(!LANGS[l])return;LANG=l;document.documentElement.lang=l;try{localStorage.setItem('7min.lang',l)}catch(e){}};
+document.documentElement.lang=LANG;
+const CATS=()=>({kracht:T('Kracht','Strength','Força'),rek:T('Rekken en yoga','Stretching & yoga','Alongamentos e ioga'),cardio:'Cardio',andere:T('Andere','Other','Outros')});
+const PLEK=()=>({grond:T('Grond','Floor','Chão'),staand:T('Staand','Standing','De pé'),object:T('Met object','With object','Com objeto')});
+const OBJ={stoel:['stoel','chair','cadeira'],muur:['muur','wall','parede'],stang:['optrekstang','pull-up bar','barra'],trede:['traptrede','step','degrau'],touw:['springtouw','jump rope','corda'],kb:['kettlebell','kettlebell','kettlebell'],halter:['halters','dumbbells','halteres'],bank:['stoel of bank','chair or bench','cadeira ou banco']};
+const LI={nl:0,en:1,pt:2};
 
-/* ---------- default workouts ---------- */
-const it=(s,d)=>s.split(' ').map(x=>{const[e,v]=x.split(':');return{e,s:v?+v:null}});
-const W0=[
+/* ---------- oefeningen ---------- */
+// [id, cat, plek, pose, object, spiegel, [nl naam, stappen], [en], [pt]]
+const EX0=[
+['klapsprongen','cardio','staand','sprong','',0,['Klapsprongen','Sta met je voeten bij elkaar en je armen langs je lichaam.|Spring je benen wijd en tik je handen boven je hoofd tegen elkaar.|Spring terug en houd het tempo hoog.'],['Jumping jacks','Stand with your feet together and arms at your sides.|Jump your legs wide and clap your hands overhead.|Jump back and keep the pace up.'],['Polichinelos','Fica de pé com os pés juntos e os braços ao lado do corpo.|Salta abrindo as pernas e junta as mãos acima da cabeça.|Volta a saltar para o início e mantém o ritmo.']],
+['opdrukken','kracht','grond','opdruk','',0,['Opdrukken','Handen iets breder dan je schouders, lichaam in één rechte lijn.|Zak tot je borst bijna de grond raakt.|Duw jezelf terug omhoog. Te zwaar? Zet je knieën neer.'],['Push-ups','Hands slightly wider than your shoulders, body in one straight line.|Lower until your chest nearly touches the floor.|Push back up. Too hard? Put your knees down.'],['Flexões','Mãos um pouco mais afastadas que os ombros, corpo em linha reta.|Desce até o peito quase tocar no chão.|Empurra de volta para cima. Muito difícil? Apoia os joelhos.']],
+['hurkzitten','kracht','staand','hurk','',0,['Hurkzitten','Voeten op heupbreedte, armen naar voren.|Zak met je billen naar achteren alsof je gaat zitten.|Knieën boven je tenen en duw terug omhoog via je hielen.'],['Squats','Feet hip-width apart, arms forward.|Sit your hips back as if onto a chair.|Keep knees over toes and push up through your heels.'],['Agachamentos','Pés à largura das ancas, braços à frente.|Leva as ancas para trás como se fosses sentar.|Joelhos alinhados com os pés; sobe empurrando pelos calcanhares.']],
+['crunch','kracht','grond','crunch','',0,['Crunch','Lig op je rug met je knieën gebogen en voeten plat.|Krul je schouders van de grond met je buikspieren.|Langzaam terug zonder aan je nek te trekken.'],['Crunches','Lie on your back, knees bent, feet flat.|Curl your shoulders off the floor using your abs.|Lower slowly without pulling on your neck.'],['Abdominais','Deita-te de costas, joelhos dobrados e pés no chão.|Levanta os ombros do chão com os abdominais.|Desce devagar sem puxar pelo pescoço.']],
+['onderarmplank','kracht','grond','plank','',0,['Onderarmplanken','Steun op je onderarmen, ellebogen onder je schouders.|Span buik en billen aan, lichaam in een rechte lijn.|Adem rustig door en houd vast.'],['Forearm plank','Rest on your forearms, elbows under your shoulders.|Brace your abs and glutes, body in a straight line.|Breathe calmly and hold.'],['Prancha de antebraços','Apoia-te nos antebraços, cotovelos por baixo dos ombros.|Contrai abdominais e glúteos, corpo em linha reta.|Respira com calma e mantém.']],
+['stoelzakken','kracht','object','stoel','stoel',0,['Stoelzakken','Handen op de rand van een stevige stoel, vingers naar voren.|Buig je ellebogen en zak met je billen richting de grond.|Duw jezelf weer omhoog.'],['Chair dips','Hands on the edge of a sturdy chair, fingers forward.|Bend your elbows and lower your hips toward the floor.|Push yourself back up.'],['Mergulhos na cadeira','Mãos na beira de uma cadeira firme, dedos para a frente.|Dobra os cotovelos e baixa as ancas em direção ao chão.|Empurra para voltar a subir.']],
+['beenstrekken','rek','grond','benen','',0,['Been strekken','Lig op je rug met beide benen gestrekt.|Breng één been gestrekt omhoog en trek het zacht naar je toe.|Voel de rek achter je bovenbeen en wissel halverwege.'],['Leg stretch','Lie on your back with both legs straight.|Raise one straight leg and gently pull it toward you.|Feel the stretch behind your thigh; switch halfway.'],['Alongamento de pernas','Deita-te de costas com as pernas esticadas.|Levanta uma perna esticada e puxa-a suavemente.|Sente o alongamento atrás da coxa; troca a meio.']],
+['burpee4','cardio','grond','opdruk','',0,['4-tel burpees','Zak door je knieën en zet je handen op de grond.|Spring je voeten naar achteren in plankhouding.|Spring terug naar je handen en kom omhoog.'],['4-count burpees','Squat down and place your hands on the floor.|Jump your feet back into a plank.|Jump them back to your hands and stand up.'],['Burpees de 4 tempos','Agacha-te e põe as mãos no chão.|Salta com os pés para trás para a prancha.|Volta a saltar para as mãos e levanta-te.']],
+['plankL','kracht','grond','zijplank','',1,['Links planken','Lig op je linkerzij en steun op je linkeronderarm.|Til je heupen op tot je lichaam een rechte lijn is.|Houd vast en adem rustig door.'],['Left side plank','Lie on your left side, resting on your left forearm.|Lift your hips until your body is a straight line.|Hold and breathe calmly.'],['Prancha lateral esquerda','Deita-te sobre o lado esquerdo, apoiado no antebraço esquerdo.|Levanta as ancas até o corpo ficar em linha reta.|Mantém e respira com calma.']],
+['plankR','kracht','grond','zijplank','',0,['Rechts planken','Lig op je rechterzij en steun op je rechteronderarm.|Til je heupen op tot je lichaam een rechte lijn is.|Houd vast en adem rustig door.'],['Right side plank','Lie on your right side, resting on your right forearm.|Lift your hips until your body is a straight line.|Hold and breathe calmly.'],['Prancha lateral direita','Deita-te sobre o lado direito, apoiado no antebraço direito.|Levanta as ancas até o corpo ficar em linha reta.|Mantém e respira com calma.']],
+['snoek','kracht','grond','opdruk','',0,['Snoekpush-ups','Start in plank en loop je voeten iets naar voren, heupen hoog.|Buig je ellebogen en breng je hoofd richting de grond.|Duw terug omhoog met je schouders.'],['Pike push-ups','Start in a plank and walk your feet in, hips high.|Bend your elbows and lower your head toward the floor.|Press back up with your shoulders.'],['Flexões em pique','Começa em prancha e aproxima os pés, ancas altas.|Dobra os cotovelos e leva a cabeça em direção ao chão.|Empurra para cima com os ombros.']],
+['sumo','kracht','staand','hurk','',0,['Sumo hurken','Voeten wijd, tenen naar buiten.|Zak diep door je knieën met een rechte rug.|Duw terug omhoog en span je billen aan.'],['Sumo squats','Feet wide, toes turned out.|Sink deep with a straight back.|Push back up and squeeze your glutes.'],['Agachamento sumo','Pés afastados, pontas para fora.|Desce bem com as costas direitas.|Sobe e contrai os glúteos.']],
+['bergklim','cardio','grond','klimmer','',0,['Bergbeklimmer','Start in hoge plank, handen onder je schouders.|Trek afwisselend snel je knieën naar je borst.|Houd je heupen laag en stabiel.'],['Mountain climbers','Start in a high plank, hands under your shoulders.|Drive your knees to your chest, alternating fast.|Keep your hips low and steady.'],['Escaladores','Começa em prancha alta, mãos por baixo dos ombros.|Leva os joelhos ao peito, alternando depressa.|Mantém as ancas baixas e estáveis.']],
+['muurzit','kracht','object','muur','muur',0,['Muurzitten','Zet je rug plat tegen een muur.|Glijd omlaag tot je knieën 90 graden maken.|Houd vast, voeten plat op de grond.'],['Wall sit','Put your back flat against a wall.|Slide down until your knees are at 90 degrees.|Hold, feet flat on the floor.'],['Cadeira na parede','Encosta as costas a uma parede.|Desliza para baixo até os joelhos fazerem 90 graus.|Mantém, com os pés bem assentes.']],
+['joggen','cardio','staand','rennen','',0,['Stilstaand joggen','Jog op de plek en til je knieën op.|Zwaai je armen actief mee.|Land zacht op je voorvoeten.'],['Jogging in place','Jog on the spot, lifting your knees.|Swing your arms actively.|Land softly on the balls of your feet.'],['Corrida no lugar','Corre no mesmo sítio, levantando os joelhos.|Balança os braços com energia.|Aterra suavemente na ponta dos pés.']],
+['uitval','kracht','staand','lunge','',0,['Uitvalspassen','Stap met één been ver naar voren.|Zak tot je achterste knie bijna de grond raakt.|Duw terug en wissel van been.'],['Lunges','Step far forward with one leg.|Lower until your back knee almost touches the floor.|Push back and switch legs.'],['Afundos','Dá um passo largo à frente com uma perna.|Desce até o joelho de trás quase tocar no chão.|Volta e troca de perna.']],
+['draaiopdruk','kracht','grond','zijplank','',0,['Draaiend opdrukken','Doe een push-up.|Draai bovenin open naar een zijplank, arm naar het plafond.|Terug naar plank en wissel van kant.'],['Push-up with rotation','Do a push-up.|At the top, rotate into a side plank, arm to the ceiling.|Return to plank and switch sides.'],['Flexões com rotação','Faz uma flexão.|Em cima, roda para prancha lateral com o braço para o teto.|Volta à prancha e troca de lado.']],
+['optrekken','kracht','object','stang','stang',0,['Optrekken','Hang aan een stang, handpalmen van je af.|Trek jezelf op tot je kin boven de stang komt.|Laat je gecontroleerd zakken.'],['Pull-ups','Hang from a bar, palms facing away.|Pull up until your chin is over the bar.|Lower yourself with control.'],['Elevações','Pendura-te numa barra, palmas para a frente.|Puxa-te até o queixo passar a barra.|Desce de forma controlada.']],
+['kuitL','kracht','object','kuit','trede',0,['Kuitoptrekken (links)','Sta met de bal van je linkervoet op een trede, hiel vrij.|Kom zo hoog mogelijk op je tenen.|Laat je hiel langzaam onder de trede zakken.'],['Calf raises (left)','Stand with the ball of your left foot on a step, heel free.|Rise as high as you can onto your toes.|Slowly lower your heel below the step.'],['Elevação de gémeos (esquerda)','Apoia a ponta do pé esquerdo num degrau, calcanhar livre.|Sobe o mais alto possível na ponta do pé.|Baixa o calcanhar devagar abaixo do degrau.']],
+['kuitR','kracht','object','kuit','trede',1,['Kuitoptrekken (rechts)','Sta met de bal van je rechtervoet op een trede, hiel vrij.|Kom zo hoog mogelijk op je tenen.|Laat je hiel langzaam onder de trede zakken.'],['Calf raises (right)','Stand with the ball of your right foot on a step, heel free.|Rise as high as you can onto your toes.|Slowly lower your heel below the step.'],['Elevação de gémeos (direita)','Apoia a ponta do pé direito num degrau, calcanhar livre.|Sobe o mais alto possível na ponta do pé.|Baixa o calcanhar devagar abaixo do degrau.']],
+['vloerdips','kracht','grond','crunch','',0,['Vloer dips','Zit op de grond, handen achter je, vingers naar je billen.|Til je billen op.|Buig en strek je ellebogen.'],['Floor dips','Sit on the floor, hands behind you, fingers toward your hips.|Lift your hips.|Bend and straighten your elbows.'],['Mergulhos no chão','Senta-te no chão, mãos atrás, dedos virados para ti.|Levanta as ancas.|Dobra e estica os cotovelos.']],
+['hogeplank','kracht','grond','opdruk','',0,['Hoge plank','Steun op gestrekte armen, handen onder je schouders.|Lichaam in één lijn van hoofd tot hielen.|Houd vast en adem door.'],['High plank','Support yourself on straight arms, hands under shoulders.|Body in one line from head to heels.|Hold and keep breathing.'],['Prancha alta','Apoia-te com os braços esticados, mãos por baixo dos ombros.|Corpo em linha da cabeça aos calcanhares.|Mantém e continua a respirar.']],
+['kindhouding','rek','grond','kind','',0,['Kindhouding','Kniel en zak met je billen naar je hielen.|Strek je armen ver voor je uit op de grond.|Ontspan je rug en adem diep.'],["Child's pose",'Kneel and sit your hips back to your heels.|Stretch your arms far forward on the floor.|Relax your back and breathe deeply.'],['Postura da criança','Ajoelha-te e senta as ancas nos calcanhares.|Estica os braços bem à frente no chão.|Relaxa as costas e respira fundo.']],
+['burpeeLicht','cardio','grond','sprong','',0,['Geen push-up burpees','Hurk en zet je handen neer.|Stap of spring naar achteren en weer terug.|Kom omhoog en spring met je armen omhoog.'],['No push-up burpees','Squat and place your hands down.|Step or jump back and in again.|Stand up and jump with arms overhead.'],['Burpees sem flexão','Agacha-te e põe as mãos no chão.|Recua os pés e volta a trazê-los.|Levanta-te e salta com os braços para cima.']],
+['hurkstoot','cardio','staand','hurk','',0,['Hurkstoten','Zak in een hurkzit.|Spring explosief omhoog.|Land zacht en zak meteen weer door.'],['Squat jumps','Lower into a squat.|Jump up explosively.|Land softly and sink straight back down.'],['Agachamentos com salto','Desce para um agachamento.|Salta para cima com força.|Aterra suavemente e volta logo a descer.']],
+['omglunge','kracht','staand','lunge','',1,['Omgekeerde lunges','Stap met één been naar achteren.|Zak tot beide knieën ongeveer 90 graden maken.|Kom terug en wissel van been.'],['Reverse lunges','Step back with one leg.|Lower until both knees are at about 90 degrees.|Come back and switch legs.'],['Afundos para trás','Dá um passo atrás com uma perna.|Desce até os joelhos fazerem cerca de 90 graus.|Volta e troca de perna.']],
+['touw','cardio','object','sprong','touw',0,['Touwtjespringen','Houd de handvatten op heuphoogte.|Draai het touw vanuit je polsen.|Spring laag met beide voeten tegelijk.'],['Jump rope','Hold the handles at hip height.|Turn the rope from your wrists.|Jump low with both feet together.'],['Saltar à corda','Segura as pegas à altura das ancas.|Roda a corda com os pulsos.|Salta baixo com os dois pés juntos.']],
+['armV','rek','staand','schouder','',0,['Voorwaartse arm cirkels','Strek je armen opzij.|Maak kleine cirkels naar voren.|Maak de cirkels langzaam groter.'],['Forward arm circles','Stretch your arms out to the sides.|Make small circles forward.|Slowly make the circles bigger.'],['Círculos de braços para a frente','Estica os braços para os lados.|Faz pequenos círculos para a frente.|Aumenta os círculos aos poucos.']],
+['armA','rek','staand','schouder','',0,['Achterwaartse arm cirkels','Strek je armen opzij.|Maak kleine cirkels naar achteren.|Maak de cirkels langzaam groter.'],['Backward arm circles','Stretch your arms out to the sides.|Make small circles backward.|Slowly make the circles bigger.'],['Círculos de braços para trás','Estica os braços para os lados.|Faz pequenos círculos para trás.|Aumenta os círculos aos poucos.']],
+['kettlebell','kracht','object','gewicht','kb',0,['Kettlebell deadliften','Kettlebell tussen je voeten, voeten op heupbreedte.|Scharnier vanuit je heupen met een rechte rug en pak hem vast.|Kom omhoog door je heupen naar voren te duwen.'],['Kettlebell deadlifts','Kettlebell between your feet, feet hip-width apart.|Hinge at the hips with a straight back and grab it.|Stand up by driving your hips forward.'],['Peso morto com kettlebell','Kettlebell entre os pés, pés à largura das ancas.|Inclina-te pelas ancas com as costas direitas e agarra-a.|Sobe empurrando as ancas para a frente.']],
+['curls','kracht','object','gewicht','halter',0,['Afwisselende bicepscurls','Sta rechtop met een halter in elke hand.|Buig om de beurt een arm en breng het gewicht naar je schouder.|Laat langzaam zakken, ellebogen naast je lichaam.'],['Alternating bicep curls','Stand tall with a dumbbell in each hand.|Curl one arm at a time, bringing the weight to your shoulder.|Lower slowly, elbows by your sides.'],['Curls de bíceps alternados','Fica direito com um haltere em cada mão.|Dobra um braço de cada vez até ao ombro.|Desce devagar, cotovelos junto ao corpo.']],
+['gespL','kracht','staand','lunge','',0,['Gespleten hurkzit (links)','Linkervoet voor, rechtervoet ver achter.|Zak recht omlaag.|Duw omhoog via je voorste hiel.'],['Split squat (left)','Left foot forward, right foot far back.|Lower straight down.|Push up through your front heel.'],['Agachamento dividido (esquerda)','Pé esquerdo à frente, pé direito bem atrás.|Desce a direito.|Sobe empurrando pelo calcanhar da frente.']],
+['gespR','kracht','staand','lunge','',1,['Gespleten hurkzit (rechts)','Rechtervoet voor, linkervoet ver achter.|Zak recht omlaag.|Duw omhoog via je voorste hiel.'],['Split squat (right)','Right foot forward, left foot far back.|Lower straight down.|Push up through your front heel.'],['Agachamento dividido (direita)','Pé direito à frente, pé esquerdo bem atrás.|Desce a direito.|Sobe empurrando pelo calcanhar da frente.']],
+['bulgL','kracht','object','lunge','bank',0,['Bulgaarse gespleten hurkzit (links)','Leg je rechtervoet achter je op een stoel.|Zak op je linkerbeen.|Duw terug omhoog.'],['Bulgarian split squat (left)','Rest your right foot behind you on a chair.|Lower on your left leg.|Push back up.'],['Agachamento búlgaro (esquerda)','Apoia o pé direito atrás, numa cadeira.|Desce sobre a perna esquerda.|Volta a subir.']],
+['bulgR','kracht','object','lunge','bank',1,['Bulgaarse gespleten hurkzit (rechts)','Leg je linkervoet achter je op een stoel.|Zak op je rechterbeen.|Duw terug omhoog.'],['Bulgarian split squat (right)','Rest your left foot behind you on a chair.|Lower on your right leg.|Push back up.'],['Agachamento búlgaro (direita)','Apoia o pé esquerdo atrás, numa cadeira.|Desce sobre a perna direita.|Volta a subir.']],
+['pistL','kracht','staand','hurk','',0,['Pistoolzit (links)','Sta op je linkerbeen, rechterbeen naar voren.|Zak zo diep als je beheerst kunt.|Kom omhoog. Houd je eventueel vast.'],['Pistol squat (left)','Stand on your left leg, right leg forward.|Lower as deep as you can with control.|Come back up. Hold on to something if needed.'],['Agachamento pistola (esquerda)','Apoia-te na perna esquerda, perna direita à frente.|Desce o mais que conseguires com controlo.|Volta a subir. Segura-te se precisares.']],
+['pistR','kracht','staand','hurk','',1,['Pistoolzit (rechts)','Sta op je rechterbeen, linkerbeen naar voren.|Zak zo diep als je beheerst kunt.|Kom omhoog. Houd je eventueel vast.'],['Pistol squat (right)','Stand on your right leg, left leg forward.|Lower as deep as you can with control.|Come back up. Hold on to something if needed.'],['Agachamento pistola (direita)','Apoia-te na perna direita, perna esquerda à frente.|Desce o mais que conseguires com controlo.|Volta a subir. Segura-te se precisares.']],
+['terugtrap','kracht','grond','klimmer','',0,['Geknielde terugtrap','Sta op handen en knieën.|Trap één been naar achteren en omhoog.|Wissel halverwege van been.'],['Kneeling kickbacks','Get on your hands and knees.|Kick one leg back and up.|Switch legs halfway.'],['Coices de joelhos','Fica de gatas.|Estica uma perna para trás e para cima.|Troca de perna a meio.']],
+['schouderV','rek','staand','schouder','',0,['Voorwaartse schouder draaiing','Laat je armen ontspannen hangen.|Draai je schouders in grote cirkels naar voren.|Rustig en ruim bewegen.'],['Forward shoulder rolls','Let your arms hang relaxed.|Roll your shoulders in big circles forward.|Move slowly and fully.'],['Rotação de ombros para a frente','Deixa os braços relaxados.|Roda os ombros em círculos grandes para a frente.|Movimento lento e amplo.']],
+['schouderA','rek','staand','schouder','',0,['Achterwaartse schouder draaiing','Laat je armen ontspannen hangen.|Draai je schouders in grote cirkels naar achteren.|Rustig en ruim bewegen.'],['Backward shoulder rolls','Let your arms hang relaxed.|Roll your shoulders in big circles backward.|Move slowly and fully.'],['Rotação de ombros para trás','Deixa os braços relaxados.|Roda os ombros em círculos grandes para trás.|Movimento lento e amplo.']],
+['schoudersop','rek','staand','schouder','',0,['Schouders ophalen','Trek je schouders op naar je oren.|Even vasthouden.|Laat ze ontspannen zakken.'],['Shoulder shrugs','Lift your shoulders toward your ears.|Hold briefly.|Let them drop and relax.'],['Encolher os ombros','Sobe os ombros em direção às orelhas.|Mantém um momento.|Deixa-os cair e relaxa.']],
+['kin','rek','staand','nek','',0,['Kin instoppen','Kijk recht vooruit.|Schuif je kin naar achteren.|Even vasthouden en loslaten.'],['Chin tucks','Look straight ahead.|Slide your chin straight back.|Hold briefly and release.'],['Retração do queixo','Olha em frente.|Recua o queixo a direito.|Mantém um momento e solta.']],
+['hoofddraai','rek','staand','nek','',0,['Hoofd draaiingen','Ontspan je schouders.|Draai je hoofd rustig naar links en rechts.|Blijf binnen een comfortabel bereik.'],['Head turns','Relax your shoulders.|Slowly turn your head left and right.|Stay within a comfortable range.'],['Rotações da cabeça','Relaxa os ombros.|Roda a cabeça devagar para a esquerda e para a direita.|Fica dentro de uma amplitude confortável.']],
+['achternek','rek','staand','nek','',0,['Achternek rekken','Leg je handen achter je hoofd.|Breng je kin zacht naar je borst.|Voel de rek in je nek en adem rustig.'],['Back of neck stretch','Place your hands behind your head.|Gently bring your chin to your chest.|Feel the stretch and breathe calmly.'],['Alongamento da nuca','Põe as mãos atrás da cabeça.|Leva o queixo ao peito com suavidade.|Sente o alongamento e respira com calma.']],
+['nekL','rek','staand','nek','',1,['Linker nekrekking','Kantel je hoofd naar je linkerschouder.|Leg je linkerhand er licht op.|Houd je rechterschouder laag.'],['Left neck stretch','Tilt your head toward your left shoulder.|Rest your left hand lightly on it.|Keep your right shoulder down.'],['Alongamento do pescoço (esquerda)','Inclina a cabeça para o ombro esquerdo.|Pousa a mão esquerda levemente sobre ela.|Mantém o ombro direito em baixo.']],
+['nekR','rek','staand','nek','',0,['Rechter nekrekking','Kantel je hoofd naar je rechterschouder.|Leg je rechterhand er licht op.|Houd je linkerschouder laag.'],['Right neck stretch','Tilt your head toward your right shoulder.|Rest your right hand lightly on it.|Keep your left shoulder down.'],['Alongamento do pescoço (direita)','Inclina a cabeça para o ombro direito.|Pousa a mão direita levemente sobre ela.|Mantém o ombro esquerdo em baixo.']],
+['nekV','rek','staand','nek','',0,['Voor nekrekking','Breng je kin naar je borst.|Laat het gewicht van je hoofd het werk doen.|Adem rustig door.'],['Front neck stretch','Bring your chin to your chest.|Let the weight of your head do the work.|Keep breathing calmly.'],['Alongamento frontal do pescoço','Leva o queixo ao peito.|Deixa o peso da cabeça fazer o trabalho.|Continua a respirar com calma.']]
+];
+const BASE={};for(const[id,c,p,pose,o,f,nl,en,pt]of EX0)BASE[id]={id,c,p,pose,o,f:!!f,L:[nl,en,pt]};
+
+/* ---------- standaardworkouts ---------- */
+const it=s=>s.split(' ').map(x=>{const[e,v]=x.split(':');return{e,s:v?+v:null}});
+const W0=l=>{const t=(a,b,c)=>({nl:a,en:b,pt:c})[l]||a;return[
  {id:'w7',name:'7 minute workout',cat:'kracht',dur:30,pmode:'slim',pause:10,shuffle:false,count:0,group:false,
   items:it('klapsprongen opdrukken hurkzitten crunch onderarmplank stoelzakken beenstrekken burpee4 plankL:15 plankR:15 snoek sumo bergklim')},
  {id:'j18',name:'Joepie 18',cat:'kracht',dur:30,pmode:'slim',pause:10,shuffle:false,count:0,group:false,
   items:it('klapsprongen muurzit:40 opdrukken:40 crunch:40 stoelzakken:40 joggen hurkzitten:40 onderarmplank:40 uitval draaiopdruk optrekken:20 kuitL kuitR plankL plankR burpee4:40 schouderV schouderA beenstrekken vloerdips optrekken:25 snoek:35 crunch crunch sumo bergklim:40')},
- {id:'shuffle',name:'Dagelijkse shuffle',cat:'kracht',dur:30,pmode:'slim',pause:10,shuffle:true,count:16,group:false,
+ {id:'shuffle',name:t('Dagelijkse shuffle','Daily shuffle','Shuffle diário'),cat:'kracht',dur:30,pmode:'slim',pause:10,shuffle:true,count:16,group:false,
   items:it('klapsprongen opdrukken hurkzitten crunch onderarmplank stoelzakken beenstrekken burpee4 plankL plankR snoek sumo bergklim muurzit joggen uitval draaiopdruk optrekken kuitL kuitR schouderV schouderA vloerdips')},
- {id:'nek',name:'Nek en schouder rekken',cat:'rek',dur:30,pmode:'vast',pause:5,shuffle:false,count:0,group:false,
-  items:it('hoofddraai achternek nekL nekR nekV schouderV schouderA schoudersop kin')}
-];
+ {id:'nek',name:t('Nek en schouder rekken','Neck and shoulder stretch','Alongamento de pescoço e ombros'),cat:'rek',dur:30,pmode:'vast',pause:5,shuffle:false,count:0,group:false,
+  items:it('hoofddraai achternek nekL nekR nekV schouderV schouderA schoudersop kin')}]};
 
-/* ---------- state + storage ---------- */
+/* ---------- opslag ---------- */
 const KEY='7min.v1';
-const DEF={workouts:W0,custom:{},over:{},set:{sound:true,voice:true,wake:true,prep:10,pl:{grond:5,staand:5,object:15}}};
-const norm=d=>{if(!d||!d.workouts)d=structuredClone(DEF);
- if(!d.mig1){d.workouts.forEach(w=>{if((w.id==='w7'||w.id==='j18')&&w.pmode==='vast')w.pmode='slim'});d.mig1=true}
- d.set={...DEF.set,...d.set,pl:{...DEF.set.pl,...(d.set||{}).pl}};d.custom=d.custom||{};d.over=d.over||{};d.updated=d.updated||0;return d};
+const SET0={sound:true,voice:true,wake:true,prep:10,pl:{grond:5,staand:5,object:15}};
+const fresh=()=>({workouts:W0(LANG),custom:{},over:{},set:{...structuredClone(SET0),lang:LANG},updated:0});
+const norm=d=>{if(!d||!Array.isArray(d.workouts))d=fresh();
+ d.set={...SET0,...d.set,pl:{...SET0.pl,...((d.set||{}).pl)}};d.custom=d.custom||{};d.over=d.over||{};d.updated=d.updated||0;return d};
 let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 D=norm(D);
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+const ex=id=>{const b=D.custom[id];if(b)return{...b,...(D.over[id]||{})};const s=BASE[id];
+ if(!s)return{id,n:T('Onbekende oefening','Unknown exercise','Exercício desconhecido'),c:'andere',p:'staand',pose:'staan',obj:'',t:[]};
+ const l=s.L[LI[LANG]]||s.L[0];return{id,c:s.c,p:s.p,pose:s.pose,f:s.f,n:l[0],t:l[1].split('|'),obj:s.o?OBJ[s.o][LI[LANG]]:'',...(D.over[id]||{})}};
+const allEx=()=>[...Object.keys(BASE),...Object.keys(D.custom)].map(ex);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const uid=()=>Math.random().toString(36).slice(2,9);
+const fmt=s=>{s=Math.round(s);const m=Math.floor(s/60),r=s%60;return m?`${m} min${r?` ${r} s`:''}`:`${r} s`};
+const mmss=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+const plekChip=e=>`<span class="chip p-${e.p}">${esc(PLEK()[e.p])}${e.obj&&e.p==='object'?' · '+esc(e.obj):''}</span>`;
+
+/* ---------- volgorde en tijden ---------- */
+const durOf=(w,i)=>i.s||w.dur;
+const pauseBetween=(w,a,b)=>{if(w.pmode!=='slim')return w.pause;const pl=D.set.pl;return Math.max(pl[ex(a.e).p]??5,pl[ex(b.e).p]??5)};
+function order(w,force){
+ let items=w.items.filter(i=>D.custom[i.e]||BASE[i.e]).map(i=>({...i}));
+ if(!(w.shuffle||force))return items;
+ const units=[],used=new Set();
+ items.forEach((x,k)=>{if(used.has(k))return;used.add(k);const m=x.e.match(/^(.*)(L|R)$/);const u=[x];
+  if(m&&BASE[x.e]){const mate=m[1]+(m[2]==='L'?'R':'L');const j=items.findIndex((y,q)=>!used.has(q)&&y.e===mate);if(j>=0){used.add(j);u.push(items[j])}}
+  units.push(u)});
+ for(let i=units.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[units[i],units[j]]=[units[j],units[i]]}
+ let flat=[];
+ if(w.group){const g={};units.forEach(u=>{const p=ex(u[0].e).p;(g[p]=g[p]||[]).push(u)});Object.keys(g).sort(()=>Math.random()-.5).forEach(k=>g[k].forEach(u=>flat.push(...u)))}
+ else units.forEach(u=>flat.push(...u));
+ for(let i=1;i<flat.length;i++)if(flat[i].e===flat[i-1].e){const j=flat.findIndex((y,q)=>q>i&&y.e!==flat[i].e);if(j>0)[flat[i],flat[j]]=[flat[j],flat[i]]}
+ if(w.count>0&&w.count<flat.length){flat=flat.slice(0,w.count);const last=flat[flat.length-1],m=last.e.match(/^(.*)(L|R)$/);if(m&&BASE[last.e]){const nx=w.items.find(i=>i.e===m[1]+(m[2]==='L'?'R':'L'));if(nx)flat.push({...nx})}}
+ return flat;
+}
+function phases(w,list){const ph=[];list.forEach((x,i)=>{const p=i===0?Math.max(D.set.prep,D.set.pl[ex(x.e).p]||0):pauseBetween(w,list[i-1],x);if(p>0)ph.push({k:'prep',i,s:p});ph.push({k:'ex',i,s:durOf(w,x)})});return ph}
+const total=(w,list)=>phases(w,list||order(w)).reduce((a,p)=>a+p.s,0);
+
+/* ---------- basis UI ---------- */
+const app=document.getElementById('app');
+let V={tab:'home'};
+function go(v){V=v;render();window.scrollTo(0,0)}
+function toast(t){if(!t)return;const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2400)}
+function ask(msg,ok,cancel){ok=ok||'OK';cancel=cancel||T('Annuleren','Cancel','Cancelar');return new Promise(r=>{const bg=document.createElement('div');bg.className='sheet-bg';bg.style.alignItems='center';bg.innerHTML=`<div class="dlg" role="dialog"><p></p><div class="row" style="justify-content:flex-end"><button class="btn sec" data-r="0"></button><button class="btn" data-r="1"></button></div></div>`;bg.querySelector('p').textContent=msg;bg.querySelector('[data-r="0"]').textContent=cancel;bg.querySelector('[data-r="1"]').textContent=ok;bg.onclick=e=>{const b=e.target.closest('[data-r]');if(b||e.target===bg){bg.remove();r(b?.dataset.r==='1')}};document.body.append(bg)})}
+function sheet(title,body,foot){const bg=document.createElement('div');bg.className='sheet-bg';bg.innerHTML=`<div class="sheet" role="dialog"><div class="hd"><h2></h2><button class="ib" data-close aria-label="${T('Sluiten','Close','Fechar')}">${ICO.x}</button></div><div class="bd">${body}</div>${foot?`<div class="ft">${foot}</div>`:''}</div>`;bg.querySelector('h2').textContent=title;bg.addEventListener('click',e=>{if(e.target===bg||e.target.closest('[data-close]'))bg.remove()});document.body.append(bg);return bg}
+const tabsEl=document.getElementById('tabs');
+function renderTabs(){if(V.view==='welcome'){tabsEl.innerHTML='';tabsEl.hidden=true;return}tabsEl.hidden=false;
+ const t=[['home',T('Workouts','Workouts','Treinos'),ICO.list],['lib',T('Oefeningen','Exercises','Exercícios'),ICO.body],['set',T('Instellingen','Settings','Definições'),ICO.gear]];
+ tabsEl.innerHTML=t.map(([k,n,i])=>`<button data-tab="${k}" class="${V.tab===k?'on':''}">${i}<span>${n}</span></button>`).join('')}
+tabsEl.onclick=e=>{const b=e.target.closest('[data-tab]');if(b)go({tab:b.dataset.tab})};
 
 /* ---------- online opslag (Supabase) ---------- */
 const CFG=window.SEVEN_CFG||{},CLOUD=!!(CFG.url&&CFG.key&&!/JOUW/.test(CFG.url+CFG.key));
@@ -305,164 +372,140 @@ const AKEY='7min.acct';let ACCT=null;try{ACCT=JSON.parse(localStorage.getItem(AK
 if(!CLOUD)ACCT=null;
 const setAcct=a=>{ACCT=a;try{a?localStorage.setItem(AKEY,JSON.stringify(a)):localStorage.removeItem(AKEY)}catch(e){}};
 let SYNC=ACCT?'ok':'uit',pushT=null;
-const SYNCT={ok:'Opgeslagen in de cloud',bezig:'Bezig met opslaan…',wacht:'Wordt zo opgeslagen',offline:'Offline. Wordt opgeslagen zodra je weer internet hebt.',fout:'Opslaan lukte niet. Ik probeer het later opnieuw.',uit:'Alleen op dit toestel'};
-const ERR={onbekend:'Deze naam ken ik nog niet. Maak eerst een account.',pin:'Pincode klopt niet.',geblokkeerd:'Te vaak een verkeerde pincode. Probeer het over een kwartier opnieuw.',bestaat:'Deze naam is al in gebruik. Kies een andere naam of log in.',ongeldig:'Kies een naam en een pincode van 4 tot 8 cijfers.',groot:'Te veel gegevens om op te slaan.'};
+const SYNCT=()=>({ok:T('Opgeslagen in de cloud','Saved in the cloud','Guardado na nuvem'),bezig:T('Bezig met opslaan…','Saving…','A guardar…'),wacht:T('Wordt zo opgeslagen','Saving shortly','A guardar em breve'),offline:T('Offline. Wordt opgeslagen zodra je weer internet hebt.','Offline. Will save once you are back online.','Offline. Será guardado quando voltares a ter internet.'),fout:T('Opslaan lukte niet. Ik probeer het later opnieuw.','Saving failed. Will try again later.','Não foi possível guardar. Volto a tentar mais tarde.'),uit:T('Alleen op dit toestel','Only on this device','Só neste dispositivo')});
+const ERR=()=>({onbekend:T('Deze naam ken ik niet. Maak eerst een account.','Unknown name. Create an account first.','Nome desconhecido. Cria primeiro uma conta.'),pin:T('Pincode klopt niet.','Wrong PIN.','PIN incorreto.'),geblokkeerd:T('Te vaak een verkeerde pincode. Probeer het over een kwartier opnieuw.','Too many wrong PINs. Try again in 15 minutes.','Demasiados PINs errados. Tenta daqui a 15 minutos.'),bestaat:T('Deze naam is al in gebruik. Kies een andere of log in.','This name is taken. Choose another or log in.','Este nome já existe. Escolhe outro ou entra.'),ongeldig:T('Kies een naam en een pincode van 4 tot 8 cijfers.','Choose a name and a PIN of 4 to 8 digits.','Escolhe um nome e um PIN de 4 a 8 dígitos.'),groot:T('Te veel gegevens om op te slaan.','Too much data to save.','Demasiados dados para guardar.'),vol:T('Hun inbox zit vol.','Their inbox is full.','A caixa de entrada está cheia.'),link:T('Deze link bestaat niet (meer).','This link does not exist (anymore).','Esta ligação já não existe.')});
+const NET=()=>T('Geen verbinding met de server','No connection to the server','Sem ligação ao servidor');
 async function rpc(fn,args){const h={'Content-Type':'application/json',apikey:CFG.key};if(CFG.key.startsWith('eyJ'))h.Authorization='Bearer '+CFG.key;
  const r=await fetch(CFG.url.replace(/\/+$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:h,body:JSON.stringify(args)});const j=await r.json().catch(()=>null);
  if(!r.ok)throw new Error((j&&j.message)||('HTTP '+r.status));return j}
-function syncBadge(msg){const t=SYNCT[SYNC];document.querySelectorAll('[data-sync]').forEach(el=>{el.dataset.sync=SYNC;el.title=t;const l=el.querySelector('.sl');if(l)l.textContent=t});if(msg)toast(msg)}
+const me=()=>({p_name:ACCT.name,p_pin:ACCT.pin});
+function syncBadge(msg){const t=SYNCT()[SYNC];document.querySelectorAll('[data-sync]').forEach(el=>{el.dataset.sync=SYNC;el.title=t;const l=el.querySelector('.sl');if(l)l.textContent=t});if(msg)toast(msg)}
 const save=()=>{D.updated=Date.now();store();if(ACCT){SYNC='wacht';clearTimeout(pushT);pushT=setTimeout(push,1200);syncBadge()}};
 async function push(){if(!CLOUD||!ACCT)return;if(!navigator.onLine){SYNC='offline';return syncBadge()}
  SYNC='bezig';syncBadge();const v=D.updated;
- try{const r=await rpc('seven_save',{p_name:ACCT.name,p_pin:ACCT.pin,p_data:D});
-  if(!r||!r.ok){SYNC='fout';return syncBadge(ERR[r&&r.err])}
+ try{const r=await rpc('seven_save',{...me(),p_data:D});if(!r||!r.ok){SYNC='fout';return syncBadge(ERR()[r&&r.err])}
   ACCT.last=v;setAcct(ACCT);SYNC=D.updated>v?'wacht':'ok'}catch(e){SYNC=navigator.onLine?'fout':'offline'}
  syncBadge()}
+function adopt(data){D=norm(data);if(D.set.lang&&LANGS[D.set.lang])setLang(D.set.lang);store()}
 async function pull(){if(!CLOUD||!ACCT)return;if(!navigator.onLine){SYNC='offline';return syncBadge()}
  SYNC='bezig';syncBadge();
- try{const r=await rpc('seven_login',{p_name:ACCT.name,p_pin:ACCT.pin});
-  if(!r||!r.ok){SYNC='fout';return syncBadge(ERR[r&&r.err])}
+ try{const r=await rpc('seven_login',me());
+  if(!r||!r.ok){SYNC='fout';return syncBadge(ERR()[r&&r.err])}
+  if(ACCT.vis!==(r.visible!==false)){ACCT.vis=r.visible!==false;setAcct(ACCT)}
   const has=r.data&&r.data.workouts,rv=has?(r.data.updated||0):0,last=ACCT.last||0,lv=D.updated||0;
-  if(has&&rv>last&&(lv<=last||rv>=lv)){D=norm(r.data);store();ACCT.last=rv;setAcct(ACCT);SYNC='ok';if(!R)render()}
+  if(has&&rv>last&&(lv<=last||rv>=lv)){adopt(r.data);ACCT.last=rv;setAcct(ACCT);SYNC='ok';if(!R)render()}
   else if(!has||lv>last){fetchInbox();return push()}
   else SYNC='ok';fetchInbox()}catch(e){SYNC=navigator.onLine?'fout':'offline'}
  syncBadge()}
+function wipeDevice(){try{localStorage.removeItem(KEY)}catch(e){}setAcct(null);SYNC='uit';INBOX=[];D=fresh()}
+
+/* ---------- welkomstscherm ---------- */
+let WM='new';
+function vWelcome(){
+ app.innerHTML=`<div class="wel">
+ <div class="logo" aria-hidden="true"><span>7</span><i></i></div>
+ <h1>7 minutes</h1>
+ <p class="muted">${T('Workouts die je zelf samenstelt, met shuffle en slimme pauzes.','Build your own workouts, with shuffle and smart breaks.','Cria os teus treinos, com shuffle e pausas inteligentes.')}</p>
+ <div class="langs" role="group" aria-label="Taal / Language / Idioma">${Object.entries(LANGS).map(([k,n])=>`<button data-lang="${k}" class="${LANG===k?'on':''}">${n}</button>`).join('')}</div>
+ ${CLOUD?`<div class="seg">${[['new',T('Nieuw account','New account','Nova conta')],['login',T('Inloggen','Log in','Entrar')]].map(([k,n])=>`<button data-wm="${k}" class="${WM===k?'on':''}">${n}</button>`).join('')}</div>
+ <form id="wf" class="wf">
+  <label class="f">${T('Naam','Name','Nome')}<input type="text" id="acc-n" autocomplete="username" maxlength="40" required></label>
+  <label class="f">${T('Pincode (4 tot 8 cijfers)','PIN (4 to 8 digits)','PIN (4 a 8 dígitos)')}<input type="password" id="acc-p" inputmode="numeric" pattern="[0-9]*" autocomplete="${WM==='new'?'new-password':'current-password'}" maxlength="8" required></label>
+  ${WM==='new'?`<label class="f">${T('Herhaal pincode','Repeat PIN','Repete o PIN')}<input type="password" id="acc-p2" inputmode="numeric" pattern="[0-9]*" autocomplete="new-password" maxlength="8" required></label>
+  <label class="row small"><input type="checkbox" id="acc-v" checked style="width:22px;height:22px"> ${T('Andere gebruikers mogen mijn naam zien, zodat we workouts kunnen delen','Other users may see my name so we can share workouts','Outros utilizadores podem ver o meu nome para partilharmos treinos')}</label>`:''}
+  <button class="btn big" type="submit">${WM==='new'?T('Account maken','Create account','Criar conta'):T('Inloggen','Log in','Entrar')}</button>
+ </form>
+ <p class="small muted">${T('Met je naam en pincode log je in op al je toestellen. Je workouts worden online bewaard.','Use your name and PIN to log in on all your devices. Your workouts are saved online.','Com o teu nome e PIN entras em todos os teus dispositivos. Os teus treinos ficam guardados online.')}</p>`
+ :`<button class="btn big" data-a="startlocal">${T('Beginnen','Start','Começar')}</button>`}
+ </div>`;
+ const f=document.getElementById('wf');if(f)f.onsubmit=e=>{e.preventDefault();signIn(WM)};
+}
 async function signIn(mode){
  const n=document.getElementById('acc-n').value.trim(),p=document.getElementById('acc-p').value.trim();
- if(!n||!/^\d{4,8}$/.test(p))return toast(ERR.ongeldig);
- if(!navigator.onLine)return toast('Je hebt internet nodig om in te loggen.');
+ if(!n||!/^\d{4,8}$/.test(p))return toast(ERR().ongeldig);
+ if(mode==='new'&&document.getElementById('acc-p2').value.trim()!==p)return toast(T('De pincodes zijn niet gelijk.','The PINs do not match.','Os PINs não coincidem.'));
+ if(!navigator.onLine)return toast(T('Je hebt internet nodig om in te loggen.','You need internet to log in.','Precisas de internet para entrar.'));
+ const btn=app.querySelector('#wf .btn');if(btn)btn.disabled=true;
  try{
-  if(mode==='new'){D.updated=D.updated||Date.now();const vis=document.getElementById('acc-v')?.checked!==false;const r=await rpc('seven_register',{p_name:n,p_pin:p,p_data:D,p_visible:vis});
-   if(!r.ok)return toast(ERR[r.err]||'Dat lukte niet');setAcct({name:r.name,pin:p,last:D.updated,vis});store();SYNC='ok';toast('Account gemaakt. Je workouts worden nu online bewaard.')}
-  else{const r=await rpc('seven_login',{p_name:n,p_pin:p});if(!r.ok)return toast(ERR[r.err]||'Dat lukte niet');
-   const has=r.data&&r.data.workouts;setAcct({name:r.name,pin:p,last:0,vis:r.visible!==false});
-   if(has&&await ask(`Welkom terug, ${r.name}. Je account heeft al workouts. Wil je die op dit toestel laden? Kies je voor dit toestel, dan gaat deze versie naar je account.`,'Account laden','Dit toestel houden')){D=norm(r.data);store();ACCT.last=D.updated;setAcct(ACCT);SYNC='ok';toast('Je workouts zijn geladen')}
-   else{D.updated=Date.now();store();await push();toast('Ingelogd')}}
- }catch(e){return toast('Geen verbinding met de server')}
- render()}
-const acctHTML=()=>!CLOUD?'':`<h2 style="font-size:24px;margin:22px 0 4px;color:var(--blue)">Account en online opslag</h2>
- ${ACCT?`<p style="margin:0 0 6px">Ingelogd als <b>${esc(ACCT.name)}</b></p><p class="small" data-sync="${SYNC}"><span class="dot"></span> <span class="sl">${SYNCT[SYNC]}</span></p>
- <div class="tl" style="margin:6px 0 12px"><div><b>Vindbaar voor anderen</b><div class="small muted">Anderen zien je naam en kunnen je workouts sturen</div></div><button class="sw" role="switch" aria-checked="${ACCT.vis!==false}" data-a="vis" aria-label="Vindbaar voor anderen"></button></div>
- <div class="row"><button class="btn sec" data-a="syncnow">Nu synchroniseren</button><button class="btn sec" data-a="logout">Uitloggen</button></div>
- <p class="small muted">Log op je andere toestellen in met dezelfde naam en pincode. Dan heb je overal dezelfde workouts.</p>
- <button class="btn warn" data-a="delacct">Online account verwijderen</button>`
- :`<p class="small muted" style="margin:0 0 10px">Bewaar je workouts online, zodat ze niet verloren gaan en je ze op je telefoon en computer hebt. Zonder account blijft alles alleen op dit toestel.</p>
- <div class="grid2"><label class="f">Naam<input type="text" id="acc-n" autocomplete="username" maxlength="40"></label><label class="f">Pincode (4 tot 8 cijfers)<input type="password" id="acc-p" inputmode="numeric" autocomplete="current-password" maxlength="8"></label></div>
- <label class="row small" style="margin-top:10px"><input type="checkbox" id="acc-v" checked style="width:22px;height:22px"> Andere gebruikers mogen mijn naam zien, zodat ze workouts met me kunnen delen (bij een nieuw account)</label>
- <div class="row" style="margin-top:12px"><button class="btn" data-a="login">Inloggen</button><button class="btn sec" data-a="register">Account maken</button></div>`}`;
-const ex=id=>{const b=D.custom[id]||BASE[id];if(!b)return{id,n:'Onbekende oefening',c:'andere',p:'staand',pose:'staan',obj:'',t:[]};return{...b,...(D.over[id]||{})}};
-const allEx=()=>[...Object.keys(BASE),...Object.keys(D.custom)].map(ex);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-const uid=()=>Math.random().toString(36).slice(2,9);
-const fmt=s=>{s=Math.round(s);const m=Math.floor(s/60),r=s%60;return m?`${m} min${r?` ${r} s`:''}`:`${r} s`};
-const mmss=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
-const plekChip=e=>`<span class="chip p-${e.p}">${esc(PLEK[e.p])}${e.obj&&e.p==='object'?' · '+esc(e.obj):''}</span>`;
+  if(mode==='new'){D=fresh();D.updated=Date.now();const vis=document.getElementById('acc-v').checked;
+   const r=await rpc('seven_register',{p_name:n,p_pin:p,p_data:D,p_visible:vis});
+   if(!r.ok){if(btn)btn.disabled=false;return toast(ERR()[r.err]||'?')}
+   store();setAcct({name:r.name,pin:p,last:D.updated,vis});SYNC='ok';toast(T(`Welkom, ${r.name}!`,`Welcome, ${r.name}!`,`Bem-vindo, ${r.name}!`))}
+  else{const r=await rpc('seven_login',{p_name:n,p_pin:p});
+   if(!r.ok){if(btn)btn.disabled=false;return toast(ERR()[r.err]||'?')}
+   setAcct({name:r.name,pin:p,last:0,vis:r.visible!==false});
+   if(r.data&&r.data.workouts){const l=LANG;adopt(r.data);if(D.set.lang!==l){setLang(l);D.set.lang=l;save()}ACCT.last=D.updated;setAcct(ACCT);SYNC='ok'}
+   else{D=fresh();save();await push()}
+   toast(T(`Welkom terug, ${r.name}`,`Welcome back, ${r.name}`,`Bem-vindo de volta, ${r.name}`));fetchInbox()}
+ }catch(e){if(btn)btn.disabled=false;return toast(NET())}
+ go({tab:'home'});openPending()}
+const openPending=()=>{if(window.PENDING){const h=window.PENDING;window.PENDING=null;handleShared(h)}};
+const needWelcome=()=>CLOUD?!ACCT:(()=>{try{return!localStorage.getItem('7min.lang')}catch(e){return false}})();
 
-/* ---------- sequence building ---------- */
-const durOf=(w,i)=>i.s||w.dur;
-const pauseBetween=(w,a,b)=>{if(w.pmode!=='slim')return w.pause;const pl=D.set.pl;return Math.max(pl[ex(a.e).p]??5,pl[ex(b.e).p]??5)};
-function order(w,forceShuffle){
- let items=w.items.filter(i=>D.custom[i.e]||BASE[i.e]).map(i=>({...i}));
- if(!(w.shuffle||forceShuffle))return items;
- // keep left/right pairs together as one unit
- const units=[];const used=new Set();
- items.forEach((x,k)=>{if(used.has(k))return;used.add(k);const m=x.e.match(/^(.*)(L|R)$/);let u=[x];
-  if(m&&BASE[x.e]){const mate=m[1]+(m[2]==='L'?'R':'L');const j=items.findIndex((y,q)=>!used.has(q)&&y.e===mate);if(j>=0){used.add(j);u.push(items[j])}}
-  units.push(u)});
- for(let i=units.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[units[i],units[j]]=[units[j],units[i]]}
- let flat=[];
- if(w.group){const g={};units.forEach(u=>{const p=ex(u[0].e).p;(g[p]=g[p]||[]).push(u)});const ks=Object.keys(g).sort(()=>Math.random()-.5);ks.forEach(k=>g[k].forEach(u=>flat.push(...u)))}
- else units.forEach(u=>flat.push(...u));
- for(let i=1;i<flat.length;i++)if(flat[i].e===flat[i-1].e){const j=flat.findIndex((y,q)=>q>i&&y.e!==flat[i].e&&(!flat[q-1]||flat[q-1].e!==flat[i].e));if(j>0)[flat[i],flat[j]]=[flat[j],flat[i]]}
- if(w.count>0&&w.count<flat.length){flat=flat.slice(0,w.count);const last=flat[flat.length-1],m=last.e.match(/^(.*)(L|R)$/);if(m&&BASE[last.e]){const nx=w.items.find(i=>i.e===m[1]+(m[2]==='L'?'R':'L'));if(nx)flat.push({...nx})}}
- return flat;
-}
-function phases(w,list){
- const ph=[];list.forEach((x,i)=>{const p=i===0?Math.max(D.set.prep,D.set.pl[ex(x.e).p]||0):pauseBetween(w,list[i-1],x);if(p>0)ph.push({k:'prep',i,s:p});ph.push({k:'ex',i,s:durOf(w,x)})});return ph;
-}
-const total=(w,list)=>phases(w,list||order(w)).reduce((a,p)=>a+p.s,0);
+function render(){if(needWelcome())V={view:'welcome'};else if(V.view==='welcome')V={tab:'home'};
+ renderTabs();({welcome:vWelcome,home:vHome,detail:vDetail,edit:vEdit,lib:vLib,set:vSet})[V.view||V.tab]()}
 
-/* ---------- UI plumbing ---------- */
-const app=document.getElementById('app');
-let V={tab:'home'};
-function go(v){V=v;render();window.scrollTo(0,0)}
-function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2200)}
-function ask(msg,ok='Oké',cancel='Annuleren'){return new Promise(r=>{const bg=document.createElement('div');bg.className='sheet-bg';bg.style.alignItems='center';bg.innerHTML=`<div class="dlg" role="dialog"><p></p><div class="row" style="justify-content:flex-end"><button class="btn sec" data-r="0">${cancel}</button><button class="btn" data-r="1">${ok}</button></div></div>`;bg.querySelector('p').textContent=msg;bg.onclick=e=>{const b=e.target.closest('[data-r]');if(b||e.target===bg){bg.remove();r(b?.dataset.r==='1')}};document.body.append(bg)})}
-function sheet(title,body,foot){const bg=document.createElement('div');bg.className='sheet-bg';bg.innerHTML=`<div class="sheet" role="dialog"><div class="hd"><h2></h2><button class="ib" data-close aria-label="Sluiten">${ICO.x}</button></div><div class="bd">${body}</div>${foot?`<div class="ft">${foot}</div>`:''}</div>`;bg.querySelector('h2').textContent=title;bg.addEventListener('click',e=>{if(e.target===bg||e.target.closest('[data-close]'))bg.remove()});document.body.append(bg);return bg}
-
-function renderTabs(){const t=[['home','Workouts',ICO.list],['lib','Oefeningen',ICO.body],['set','Instellingen',ICO.gear]];
- document.getElementById('tabs').innerHTML=t.map(([k,n,i])=>`<button data-tab="${k}" class="${V.tab===k?'on':''}">${i}<span>${n}</span></button>`).join('')}
-document.getElementById('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)go({tab:b.dataset.tab})};
-
-function render(){renderTabs();({home:vHome,detail:vDetail,edit:vEdit,lib:vLib,set:vSet})[V.view||V.tab]()}
-
-/* ---------- home ---------- */
+/* ---------- workouts ---------- */
 function vHome(){
  const hs=D.workouts.find(w=>w.shuffle);
- let nob=false;try{nob=!!localStorage.getItem('7min.nobanner')}catch(e){}
- app.innerHTML=`<header class="top"><h1>7 minutes</h1>${ACCT?`<button class="hdot" data-sync="${SYNC}" data-tab="set" title="${SYNCT[SYNC]}" aria-label="Opslagstatus"><span class="dot"></span></button>`:''}<button class="ib" data-a="import" aria-label="Workout importeren">${ICO.share}</button></header>
- ${CLOUD&&!ACCT&&!nob?`<div class="note"><b>Bewaar je workouts online.</b> Maak een account met je naam en een pincode. Dan raak je niets kwijt en heb je ze ook op je andere toestellen.<div class="row" style="margin-top:10px"><button class="btn" data-tab="set">Account maken of inloggen</button><button class="btn sec" data-a="nobanner">Niet nu</button></div></div>`:''}
- ${INBOX.length?`<div class="inbox"><h2 style="font-size:22px;margin:8px 0 2px">Ontvangen</h2><ul class="wl">${INBOX.map(x=>`<li><span class="av">${esc((x.from||'?')[0].toUpperCase())}</span><span style="flex:1;line-height:1.3"><b>${esc(x.payload&&x.payload.w?x.payload.w.name:'Workout')}</b><br><span class="small muted">van ${esc(x.from)}</span></span><button class="btn" data-a="inview" data-id="${esc(x.id)}">Bekijken</button></li>`).join('')}</ul></div>`:''}
- ${hs?`<div class="hero"><div><h2>${esc(hs.name)}</h2><p>Elke dag een andere volgorde. ${hs.count||hs.items.length} oefeningen, ongeveer ${fmt(total(hs))}.</p><button class="btn" data-a="start" data-id="${hs.id}">${ICO.play.replace('<svg','<svg style="fill:currentColor"')} Shuffle en starten</button></div>${fig('sprong')}</div>`:''}
- <ul class="wl">${D.workouts.map(w=>`<li><button class="open" data-a="open" data-id="${w.id}"><b>${esc(w.name)}</b><span class="meta"><span class="cat c-${w.cat}">${CATS[w.cat]}</span><span class="muted">${w.shuffle?'geshuffeld · ':''}${fmt(total(w))}</span></span></button><button class="ib" data-a="start" data-id="${w.id}" aria-label="Start ${esc(w.name)}">${ICO.play.replace('<svg','<svg style="fill:currentColor;stroke:none"')}</button></li>`).join('')}</ul>
- <button class="fab" data-a="new" aria-label="Nieuwe workout">${ICO.plus}</button>`;
+ app.innerHTML=`<header class="top"><h1>7 minutes</h1>${ACCT?`<button class="hdot" data-sync="${SYNC}" data-tab="set" title="${esc(SYNCT()[SYNC])}" aria-label="${T('Opslagstatus','Sync status','Estado')}"><span class="dot"></span></button>`:''}<button class="ib" data-a="import" aria-label="${T('Workout ontvangen','Receive workout','Receber treino')}">${ICO.share}</button></header>
+ ${INBOX.length?`<div class="inbox"><h2 style="font-size:22px;margin:8px 0 2px">${T('Ontvangen','Received','Recebidos')}</h2><ul class="wl">${INBOX.map(x=>`<li><span class="av">${esc((x.from||'?')[0].toUpperCase())}</span><span style="flex:1;line-height:1.3"><b>${esc(x.payload&&x.payload.w?x.payload.w.name:'Workout')}</b><br><span class="small muted">${T('van','from','de')} ${esc(x.from)}</span></span><button class="btn" data-a="inview" data-id="${esc(x.id)}">${T('Bekijken','View','Ver')}</button></li>`).join('')}</ul></div>`:''}
+ ${hs?`<div class="hero"><div><h2>${esc(hs.name)}</h2><p>${T('Elke dag een andere volgorde.','A different order every day.','Uma ordem diferente todos os dias.')} ${hs.count||hs.items.length} ${T('oefeningen, ongeveer','exercises, about','exercícios, cerca de')} ${fmt(total(hs))}.</p><button class="btn" data-a="start" data-id="${hs.id}">${ICO.play} ${T('Shuffle en starten','Shuffle and start','Shuffle e começar')}</button></div>${fig('sprong')}</div>`:''}
+ <ul class="wl">${D.workouts.map(w=>`<li><button class="open" data-a="open" data-id="${w.id}"><b>${esc(w.name)}</b><span class="meta"><span class="cat c-${w.cat}">${CATS()[w.cat]}</span><span class="muted">${w.shuffle?T('geshuffeld','shuffled','aleatório')+' · ':''}${fmt(total(w))}</span></span></button><button class="ib" data-a="start" data-id="${w.id}" aria-label="Start">${ICO.play.replace('<svg','<svg style="fill:currentColor;stroke:none"')}</button></li>`).join('')}</ul>
+ <button class="fab" data-a="new" aria-label="${T('Nieuwe workout','New workout','Novo treino')}">${ICO.plus}</button>`;
 }
-
-/* ---------- detail ---------- */
 function vDetail(){
  const w=D.workouts.find(x=>x.id===V.id);if(!w)return go({tab:'home'});
- const list=w.items;
- app.innerHTML=`<header class="top"><button class="ib" data-a="home" aria-label="Terug">${ICO.back}</button><span style="flex:1"></span>
- <button class="ib" data-a="share" data-id="${w.id}" aria-label="Delen">${ICO.share}</button><button class="ib" data-a="edit" data-id="${w.id}" aria-label="Bewerken">${ICO.edit}</button></header>
- <div class="det"><h2>${esc(w.name)}</h2><div class="sub"><span class="cat c-${w.cat}">${CATS[w.cat]}</span><span class="muted">${fmt(total(w))}</span>${w.pmode==='slim'?'<span class="chip muted">slimme pauzes</span>':`<span class="muted">pauze ${w.pause} s</span>`}</div>
- ${w.shuffle?`<div class="note"><b>Shuffle staat aan.</b> Bij elke start een nieuwe volgorde${w.count?`, ${w.count} van de ${list.length} oefeningen`:''}${w.group?', gegroepeerd op plek':''}. Links/rechts-paren blijven bij elkaar.</div>`:''}
- <ul class="el">${list.map((x,i)=>{const e=ex(x.e);return`<li><span class="thumb">${fig(e.pose,e.f)}</span><span class="nm"><b>${esc(e.n)}</b><span class="small muted">${mmss(durOf(w,x))} · ${esc(PLEK[e.p])}${e.obj&&e.p==='object'?' ('+esc(e.obj)+')':''}</span></span></li>`}).join('')}</ul>
- <div class="stick"><button class="btn" data-a="start" data-id="${w.id}">${ICO.play} ${w.shuffle?'Shuffle en starten':'Workout starten'}</button>${w.shuffle?`<button class="btn sec" data-a="startfix" data-id="${w.id}">Op volgorde</button>`:`<button class="btn sec" data-a="startshuf" data-id="${w.id}">${ICO.shuf.replace('<svg','<svg style="fill:none;stroke:currentColor;stroke-width:2.2"')} 1× shuffle</button>`}</div></div>`;
+ app.innerHTML=`<header class="top"><button class="ib" data-a="home" aria-label="${T('Terug','Back','Voltar')}">${ICO.back}</button><span style="flex:1"></span>
+ <button class="ib" data-a="share" data-id="${w.id}" aria-label="${T('Delen','Share','Partilhar')}">${ICO.share}</button><button class="ib" data-a="edit" data-id="${w.id}" aria-label="${T('Bewerken','Edit','Editar')}">${ICO.edit}</button></header>
+ <div class="det"><h2>${esc(w.name)}</h2><div class="sub"><span class="cat c-${w.cat}">${CATS()[w.cat]}</span><span class="muted">${fmt(total(w))}</span>${w.pmode==='slim'?`<span class="chip muted">${T('slimme pauzes','smart breaks','pausas inteligentes')}</span>`:`<span class="muted">${T('pauze','break','pausa')} ${w.pause} s</span>`}</div>
+ ${w.shuffle?`<div class="note"><b>${T('Shuffle staat aan.','Shuffle is on.','Shuffle ativo.')}</b> ${T('Bij elke start een nieuwe volgorde','A new order every time','Uma nova ordem cada vez')}${w.count?`, ${w.count} / ${w.items.length}`:''}${w.group?T(', gegroepeerd op plek',', grouped by place',', agrupado por local'):''}. ${T('Links/rechts-paren blijven bij elkaar.','Left/right pairs stay together.','Pares esquerda/direita ficam juntos.')}</div>`:''}
+ <ul class="el">${w.items.map(x=>{const e=ex(x.e);return`<li><span class="thumb">${fig(e.pose,e.f)}</span><span class="nm"><b>${esc(e.n)}</b><span class="small muted">${mmss(durOf(w,x))} · ${esc(PLEK()[e.p])}${e.obj&&e.p==='object'?' ('+esc(e.obj)+')':''}</span></span></li>`}).join('')}</ul>
+ <div class="stick"><button class="btn" data-a="start" data-id="${w.id}">${ICO.play} ${w.shuffle?T('Shuffle en starten','Shuffle and start','Shuffle e começar'):T('Workout starten','Start workout','Iniciar treino')}</button>${w.shuffle?`<button class="btn sec" data-a="startfix" data-id="${w.id}">${T('Op volgorde','In order','Por ordem')}</button>`:`<button class="btn sec" data-a="startshuf" data-id="${w.id}">${ICO.shuf.replace('<svg','<svg style="fill:none;stroke:currentColor;stroke-width:2.2"')} 1× shuffle</button>`}</div></div>`;
 }
 
-/* ---------- edit ---------- */
+/* ---------- bewerken ---------- */
 let draft=null,dirty=false;
-function newW(){return{id:uid(),name:'',cat:'kracht',dur:30,pmode:'slim',pause:10,shuffle:false,count:0,group:false,items:[]}}
+const newW=()=>({id:uid(),name:'',cat:'kracht',dur:30,pmode:'slim',pause:10,shuffle:false,count:0,group:false,items:[]});
 function vEdit(){
  const w=draft,opt=(a,v)=>a.map(x=>`<option value="${x}"${+x===+v?' selected':''}>${x} s</option>`).join('');
- app.innerHTML=`<header class="top"><button class="ib" data-a="cancel" aria-label="Annuleren">${ICO.x}</button><h1 style="font-size:30px">${V.isNew?'Nieuwe workout':'Bewerken'}</h1><button class="btn" data-a="save">Opslaan</button></header>
+ app.innerHTML=`<header class="top"><button class="ib" data-a="cancel" aria-label="${T('Annuleren','Cancel','Cancelar')}">${ICO.x}</button><h1 style="font-size:30px">${V.isNew?T('Nieuwe workout','New workout','Novo treino'):T('Bewerken','Edit','Editar')}</h1><button class="btn" data-a="save">${T('Opslaan','Save','Guardar')}</button></header>
  <div class="ed">
- <section><label class="f">Naam<input type="text" id="w-name" value="${esc(w.name)}" placeholder="Naam van workout"></label>
- <label class="f">Categorie<select id="w-cat">${Object.entries(CATS).map(([k,n])=>`<option value="${k}"${w.cat===k?' selected':''}>${n}</option>`).join('')}</select></label></section>
- <section><h2>Timing</h2>
- <div class="grid2"><label class="f">Duur van oefening<select id="w-dur">${opt([10,15,20,25,30,35,40,45,50,60,75,90,120],w.dur)}</select></label>
- <label class="f">Pauze<select id="w-pm"><option value="slim"${w.pmode==='slim'?' selected':''}>Slim, per plek</option><option value="vast"${w.pmode==='vast'?' selected':''}>Vast</option></select></label></div>
- ${w.pmode==='vast'?`<label class="f">Duur van pauze<select id="w-pause">${opt([0,3,5,8,10,15,20,30,45,60],w.pause)}</select></label>`:`<p class="small muted" style="margin:0">Pauze hangt af van waar je heen moet: grond ${D.set.pl.grond} s, staand ${D.set.pl.staand} s, met object ${D.set.pl.object} s. Aan te passen bij Instellingen.</p>`}
+ <section><label class="f">${T('Naam','Name','Nome')}<input type="text" id="w-name" value="${esc(w.name)}" placeholder="${T('Naam van workout','Workout name','Nome do treino')}"></label>
+ <label class="f">${T('Categorie','Category','Categoria')}<select id="w-cat">${Object.entries(CATS()).map(([k,n])=>`<option value="${k}"${w.cat===k?' selected':''}>${n}</option>`).join('')}</select></label></section>
+ <section><h2>${T('Timing','Timing','Tempos')}</h2>
+ <div class="grid2"><label class="f">${T('Duur van oefening','Exercise length','Duração do exercício')}<select id="w-dur">${opt([10,15,20,25,30,35,40,45,50,60,75,90,120],w.dur)}</select></label>
+ <label class="f">${T('Pauze','Break','Pausa')}<select id="w-pm"><option value="slim"${w.pmode==='slim'?' selected':''}>${T('Slim, per plek','Smart, by place','Inteligente, por local')}</option><option value="vast"${w.pmode==='vast'?' selected':''}>${T('Vast','Fixed','Fixa')}</option></select></label></div>
+ ${w.pmode==='vast'?`<label class="f">${T('Duur van pauze','Break length','Duração da pausa')}<select id="w-pause">${opt([0,3,5,8,10,15,20,30,45,60],w.pause)}</select></label>`:`<p class="small muted" style="margin:0">${T('Pauze hangt af van waar je heen moet','The break depends on where you need to go','A pausa depende de para onde tens de ir')}: ${PLEK().grond.toLowerCase()} ${D.set.pl.grond} s, ${PLEK().staand.toLowerCase()} ${D.set.pl.staand} s, ${PLEK().object.toLowerCase()} ${D.set.pl.object} s.</p>`}
  </section>
- <section><div class="tl"><div><b>Shuffle</b><div class="small muted">Elke keer een andere volgorde</div></div><button class="sw" role="switch" aria-checked="${w.shuffle}" data-a="tg" data-k="shuffle" aria-label="Shuffle"></button></div>
- ${w.shuffle?`<div class="grid2"><label class="f">Aantal per sessie<select id="w-count"><option value="0">Alle (${w.items.length})</option>${[4,6,8,10,12,14,16,18,20,24,30].filter(n=>n<w.items.length).map(n=>`<option value="${n}"${w.count===n?' selected':''}>${n}</option>`).join('')}</select></label><div></div></div>
- <div class="tl"><div><b>Groeperen op plek</b><div class="small muted">Minder lopen: grondwerk bij elkaar, objecten bij elkaar</div></div><button class="sw" role="switch" aria-checked="${w.group}" data-a="tg" data-k="group" aria-label="Groeperen op plek"></button></div>`:''}
+ <section><div class="tl"><div><b>Shuffle</b><div class="small muted">${T('Elke keer een andere volgorde','A different order every time','Uma ordem diferente cada vez')}</div></div><button class="sw" role="switch" aria-checked="${w.shuffle}" data-a="tg" data-k="shuffle" aria-label="Shuffle"></button></div>
+ ${w.shuffle?`<div class="grid2"><label class="f">${T('Aantal per sessie','Number per session','Número por sessão')}<select id="w-count"><option value="0">${T('Alle','All','Todos')} (${w.items.length})</option>${[4,6,8,10,12,14,16,18,20,24,30].filter(n=>n<w.items.length).map(n=>`<option value="${n}"${w.count===n?' selected':''}>${n}</option>`).join('')}</select></label><div></div></div>
+ <div class="tl"><div><b>${T('Groeperen op plek','Group by place','Agrupar por local')}</b><div class="small muted">${T('Minder lopen: grondwerk bij elkaar, objecten bij elkaar','Less walking: floor work together, objects together','Menos deslocações: chão junto, objetos juntos')}</div></div><button class="sw" role="switch" aria-checked="${w.group}" data-a="tg" data-k="group" aria-label="${T('Groeperen op plek','Group by place','Agrupar por local')}"></button></div>`:''}
  </section>
- <section><div class="tl"><h2>Oefeningen <span class="muted" style="font-size:20px">${w.items.length}</span></h2><button class="btn sec" data-a="pick">${ICO.plus.replace('<svg','<svg style="fill:none;stroke:currentColor;stroke-width:2.5"')} Toevoegen</button></div>
- ${w.items.length?'':'<p class="muted">Voeg minimaal één oefening toe.</p>'}
+ <section><div class="tl"><h2>${T('Oefeningen','Exercises','Exercícios')} <span class="muted" style="font-size:20px">${w.items.length}</span></h2><button class="btn sec" data-a="pick">${ICO.plus.replace('<svg','<svg style="fill:none;stroke:currentColor;stroke-width:2.5"')} ${T('Toevoegen','Add','Adicionar')}</button></div>
+ ${w.items.length?'':`<p class="muted">${T('Voeg minimaal één oefening toe.','Add at least one exercise.','Adiciona pelo menos um exercício.')}</p>`}
  <div>${w.items.map((x,i)=>{const e=ex(x.e);return`<div class="it"><span class="thumb">${fig(e.pose,e.f)}</span><span class="nm"><b>${esc(e.n)}</b><br>${plekChip(e)}</span>
- <input type="number" inputmode="numeric" min="3" max="600" data-sec="${i}" value="${x.s??''}" placeholder="${w.dur}" aria-label="Seconden"><span class="small muted">s</span>
- <span style="display:grid"><button class="ib" data-a="mv" data-i="${i}" data-d="-1" aria-label="Omhoog">${ICO.up}</button><button class="ib" data-a="mv" data-i="${i}" data-d="1" aria-label="Omlaag">${ICO.down}</button></span>
- <button class="ib" data-a="rm" data-i="${i}" aria-label="Verwijderen" style="color:var(--cardio)">${ICO.del}</button></div>`}).join('')}</div>
- <p class="small muted">Een leeg tijdvak volgt de standaardduur. Vul een eigen aantal seconden in om één oefening langer of korter te maken.</p>
+ <input type="number" inputmode="numeric" min="3" max="600" data-sec="${i}" value="${x.s??''}" placeholder="${w.dur}" aria-label="${T('Seconden','Seconds','Segundos')}"><span class="small muted">s</span>
+ <span style="display:grid"><button class="ib" data-a="mv" data-i="${i}" data-d="-1" aria-label="${T('Omhoog','Up','Subir')}">${ICO.up}</button><button class="ib" data-a="mv" data-i="${i}" data-d="1" aria-label="${T('Omlaag','Down','Descer')}">${ICO.down}</button></span>
+ <button class="ib" data-a="rm" data-i="${i}" aria-label="${T('Verwijderen','Remove','Remover')}" style="color:var(--cardio)">${ICO.del}</button></div>`}).join('')}</div>
+ <p class="small muted">${T('Een leeg tijdvak volgt de standaardduur. Vul seconden in om één oefening langer of korter te maken.','An empty time uses the default length. Enter seconds to make one exercise longer or shorter.','Um tempo vazio usa a duração padrão. Escreve segundos para alterar um exercício.')}</p>
  </section>
- ${V.isNew?'':`<section><button class="btn warn" data-a="delw">Workout verwijderen</button></section>`}
+ ${V.isNew?'':`<section><button class="btn warn" data-a="delw">${T('Workout verwijderen','Delete workout','Apagar treino')}</button></section>`}
  </div>`;
  const on=(id,f)=>{const el=document.getElementById(id);if(el)el.onchange=()=>{f(el.value);dirty=true;vEdit()}};
  document.getElementById('w-name').oninput=e=>{w.name=e.target.value;dirty=true};
  on('w-cat',v=>w.cat=v);on('w-dur',v=>w.dur=+v);on('w-pm',v=>w.pmode=v);on('w-pause',v=>w.pause=+v);on('w-count',v=>w.count=+v);
  app.querySelectorAll('[data-sec]').forEach(el=>el.onchange=()=>{const v=parseInt(el.value);w.items[+el.dataset.sec].s=v>0?v:null;dirty=true});
 }
-
-/* ---------- picker ---------- */
+const FILTERS=extra=>[['all',T('Alles','All','Todos')],...Object.entries(CATS()),...Object.entries(PLEK()).map(([k,n])=>['p:'+k,n]),...(extra?[['eigen',T('Eigen','Mine','Meus')]]:[])];
 function picker(onAdd){
  let q='',f='all',sel=[];
- const bg=sheet('Oefeningen toevoegen',`<input type="search" id="pq" placeholder="Zoeken"><div class="filters" id="pf"></div><ul class="lib pk wl" id="pl"></ul>`,`<button class="btn" id="padd">Toevoegen</button>`);
+ const bg=sheet(T('Oefeningen toevoegen','Add exercises','Adicionar exercícios'),`<input type="search" id="pq" placeholder="${T('Zoeken','Search','Procurar')}"><div class="filters" id="pf"></div><ul class="lib pk wl" id="pl"></ul>`,`<button class="btn" id="padd"></button>`);
  const draw=()=>{
-  bg.querySelector('#pf').innerHTML=[['all','Alles'],...Object.entries(CATS),...Object.entries(PLEK).map(([k,n])=>['p:'+k,n])].map(([k,n])=>`<button data-f="${k}" class="${f===k?'on':''}">${n}</button>`).join('');
-  const L=allEx().filter(e=>(f==='all'||e.c===f||'p:'+e.p===f)&&e.n.toLowerCase().includes(q.toLowerCase()));
-  bg.querySelector('#pl').innerHTML=L.map(e=>`<li data-e="${esc(e.id)}" class="${sel.includes(e.id)?'on':''}"><span class="thumb">${fig(e.pose,e.f)}</span><span class="nm"><b>${esc(e.n)}</b><span>${plekChip(e)}</span></span>${sel.includes(e.id)?`<b class="muted">${sel.indexOf(e.id)+1}</b>`:''}<span class="ck"></span></li>`).join('')||'<p class="muted">Niets gevonden.</p>';
-  bg.querySelector('#padd').textContent=sel.length?`${sel.length} toevoegen`:'Toevoegen';
+  bg.querySelector('#pf').innerHTML=FILTERS().map(([k,n])=>`<button data-f="${k}" class="${f===k?'on':''}">${n}</button>`).join('');
+  const list=allEx().filter(e=>(f==='all'||e.c===f||'p:'+e.p===f)&&e.n.toLowerCase().includes(q.toLowerCase()));
+  bg.querySelector('#pl').innerHTML=list.map(e=>`<li data-e="${esc(e.id)}" class="${sel.includes(e.id)?'on':''}"><span class="thumb">${fig(e.pose,e.f)}</span><span class="nm"><b>${esc(e.n)}</b><span>${plekChip(e)}</span></span>${sel.includes(e.id)?`<b class="muted">${sel.indexOf(e.id)+1}</b>`:''}<span class="ck"></span></li>`).join('')||`<p class="muted">${T('Niets gevonden.','Nothing found.','Nada encontrado.')}</p>`;
+  bg.querySelector('#padd').textContent=sel.length?`${sel.length} ${T('toevoegen','add','adicionar')}`:T('Toevoegen','Add','Adicionar');
  };
  bg.querySelector('#pq').oninput=e=>{q=e.target.value;draw()};
  bg.querySelector('#pf').onclick=e=>{const b=e.target.closest('[data-f]');if(b){f=b.dataset.f;draw()}};
@@ -471,15 +514,15 @@ function picker(onAdd){
  draw();
 }
 
-/* ---------- library ---------- */
+/* ---------- oefeningenoverzicht ---------- */
 let LF={q:'',f:'all'};
 function vLib(){
- app.innerHTML=`<header class="top"><h1>Oefeningen</h1></header><input type="search" id="lq" placeholder="Zoek een oefening" value="${esc(LF.q)}"><div class="filters" id="lf"></div><ul class="lib wl" id="ll"></ul><button class="fab" data-a="newex" aria-label="Eigen oefening toevoegen">${ICO.plus}</button>`;
+ app.innerHTML=`<header class="top"><h1>${T('Oefeningen','Exercises','Exercícios')}</h1></header><input type="search" id="lq" placeholder="${T('Zoek een oefening','Search exercises','Procurar exercício')}" value="${esc(LF.q)}"><div class="filters" id="lf"></div><ul class="lib wl" id="ll"></ul><button class="fab" data-a="newex" aria-label="${T('Eigen oefening','Own exercise','Exercício próprio')}">${ICO.plus}</button>`;
  const draw=()=>{
-  document.getElementById('lf').innerHTML=[['all','Alles'],...Object.entries(CATS),...Object.entries(PLEK).map(([k,n])=>['p:'+k,n]),['eigen','Eigen']].map(([k,n])=>`<button data-f="${k}" class="${LF.f===k?'on':''}">${n}</button>`).join('');
-  const L=allEx().filter(e=>(LF.f==='all'||e.c===LF.f||'p:'+e.p===LF.f||(LF.f==='eigen'&&D.custom[e.id]))&&e.n.toLowerCase().includes(LF.q.toLowerCase())).sort((a,b)=>a.n.localeCompare(b.n,'nl'));
+  document.getElementById('lf').innerHTML=FILTERS(true).map(([k,n])=>`<button data-f="${k}" class="${LF.f===k?'on':''}">${n}</button>`).join('');
+  const list=allEx().filter(e=>(LF.f==='all'||e.c===LF.f||'p:'+e.p===LF.f||(LF.f==='eigen'&&D.custom[e.id]))&&e.n.toLowerCase().includes(LF.q.toLowerCase())).sort((a,b)=>a.n.localeCompare(b.n,LANG));
   const use=id=>D.workouts.filter(w=>w.items.some(i=>i.e===id)).length;
-  document.getElementById('ll').innerHTML=L.map(e=>`<li><span class="thumb">${fig(e.pose,e.f)}</span><button class="nm" data-a="exinfo" data-e="${esc(e.id)}"><b>${esc(e.n)}</b><span class="row" style="gap:8px"><span class="cat c-${e.c}" style="font-size:13px">${CATS[e.c]}</span>${plekChip(e)}${use(e.id)?`<span class="small muted">in ${use(e.id)} workout${use(e.id)>1?'s':''}</span>`:''}</span></button></li>`).join('')||'<p class="muted">Niets gevonden.</p>';
+  document.getElementById('ll').innerHTML=list.map(e=>`<li><span class="thumb">${fig(e.pose,e.f)}</span><button class="nm" data-a="exinfo" data-e="${esc(e.id)}"><b>${esc(e.n)}</b><span class="row" style="gap:8px"><span class="cat c-${e.c}" style="font-size:13px">${CATS()[e.c]}</span>${plekChip(e)}${use(e.id)?`<span class="small muted">${T('in','in','em')} ${use(e.id)} workout${use(e.id)>1?'s':''}</span>`:''}</span></button></li>`).join('')||`<p class="muted">${T('Niets gevonden.','Nothing found.','Nada encontrado.')}</p>`;
  };
  document.getElementById('lq').oninput=e=>{LF.q=e.target.value;draw()};
  document.getElementById('lf').onclick=e=>{const b=e.target.closest('[data-f]');if(b){LF.f=b.dataset.f;draw()}};
@@ -487,59 +530,66 @@ function vLib(){
 }
 function exInfo(id){
  const e=ex(id),own=!!D.custom[id];
- const bg=sheet(e.n,`<div class="ex-big">${fig(e.pose,e.f)}</div><div class="row" style="margin-bottom:12px"><span class="cat c-${e.c}">${CATS[e.c]}</span>${plekChip(e)}</div><ol class="steps">${e.t.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`,
-  `${own?`<button class="btn warn" id="xdel">Verwijderen</button>`:''}<button class="btn sec" id="xed">${own?'Bewerken':'Plek aanpassen'}</button>`);
+ const bg=sheet(e.n,`<div class="ex-big">${fig(e.pose,e.f)}</div><div class="row" style="margin-bottom:12px"><span class="cat c-${e.c}">${CATS()[e.c]}</span>${plekChip(e)}</div><ol class="steps">${e.t.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`,
+  `${own?`<button class="btn warn" id="xdel">${T('Verwijderen','Delete','Apagar')}</button>`:''}<button class="btn sec" id="xed">${own?T('Bewerken','Edit','Editar'):T('Plek aanpassen','Change place','Mudar local')}</button>`);
  bg.querySelector('#xed').onclick=()=>{bg.remove();exForm(id)};
- const d=bg.querySelector('#xdel');if(d)d.onclick=async()=>{if(await ask(`"${e.n}" verwijderen? Hij verdwijnt ook uit je workouts.`,'Verwijderen')){delete D.custom[id];D.workouts.forEach(w=>w.items=w.items.filter(i=>i.e!==id));save();bg.remove();render()}};
+ const d=bg.querySelector('#xdel');if(d)d.onclick=async()=>{if(await ask(T(`"${e.n}" verwijderen? Hij verdwijnt ook uit je workouts.`,`Delete "${e.n}"? It is also removed from your workouts.`,`Apagar "${e.n}"? Também sai dos teus treinos.`),T('Verwijderen','Delete','Apagar'))){delete D.custom[id];D.workouts.forEach(w=>w.items=w.items.filter(i=>i.e!==id));save();bg.remove();render()}};
 }
 function exForm(id){
  const own=!id||!!D.custom[id];const e=id?ex(id):{id:'c_'+uid(),n:'',c:'kracht',p:'grond',pose:'staan',obj:'',f:false,t:[]};
  let pose=e.pose,flip=e.f;
- const body=`${own?`<label class="f">Naam<input type="text" id="xn" value="${esc(e.n)}" placeholder="Bijv. Russische twist"></label><br>
- <label class="f">Categorie<select id="xc">${Object.entries(CATS).map(([k,n])=>`<option value="${k}"${e.c===k?' selected':''}>${n}</option>`).join('')}</select></label><br>`:`<p class="muted" style="margin-top:0">Bepaal waar je deze oefening doet. Dat stuurt de pauze ervoor en erna.</p>`}
- <label class="f">Plek<select id="xp">${Object.entries(PLEK).map(([k,n])=>`<option value="${k}"${e.p===k?' selected':''}>${n}</option>`).join('')}</select></label><br>
- <label class="f">Wat heb je nodig? (alleen bij object)<input type="text" id="xo" value="${esc(e.obj)}" placeholder="stoel, muur, stang…"></label><br>
- ${own?`<label class="f">Tekening</label><div class="poses" id="xps"></div><label class="row small" style="margin:10px 0"><input type="checkbox" id="xf"${flip?' checked':''} style="width:22px;height:22px"> Spiegelen</label>
- <label class="f">Uitleg, één stap per regel<textarea id="xt" placeholder="Stap 1&#10;Stap 2">${esc(e.t.join('\n'))}</textarea></label>`:''}`;
- const bg=sheet(own?(id?'Oefening bewerken':'Eigen oefening'):e.n,body,`<button class="btn" id="xs">Opslaan</button>`);
+ const body=`${own?`<label class="f">${T('Naam','Name','Nome')}<input type="text" id="xn" value="${esc(e.n)}"></label><br>
+ <label class="f">${T('Categorie','Category','Categoria')}<select id="xc">${Object.entries(CATS()).map(([k,n])=>`<option value="${k}"${e.c===k?' selected':''}>${n}</option>`).join('')}</select></label><br>`:`<p class="muted" style="margin-top:0">${T('Bepaal waar je deze oefening doet. Dat stuurt de pauze ervoor en erna.','Choose where you do this exercise. It sets the break before and after.','Escolhe onde fazes este exercício. Isso define a pausa antes e depois.')}</p>`}
+ <label class="f">${T('Plek','Place','Local')}<select id="xp">${Object.entries(PLEK()).map(([k,n])=>`<option value="${k}"${e.p===k?' selected':''}>${n}</option>`).join('')}</select></label><br>
+ <label class="f">${T('Wat heb je nodig? (bij object)','What do you need? (with object)','Do que precisas? (com objeto)')}<input type="text" id="xo" value="${esc(e.obj)}"></label><br>
+ ${own?`<label class="f">${T('Tekening','Drawing','Desenho')}</label><div class="poses" id="xps"></div><label class="row small" style="margin:10px 0"><input type="checkbox" id="xf"${flip?' checked':''} style="width:22px;height:22px"> ${T('Spiegelen','Mirror','Espelhar')}</label>
+ <label class="f">${T('Uitleg, één stap per regel','Instructions, one step per line','Instruções, um passo por linha')}<textarea id="xt">${esc(e.t.join('\n'))}</textarea></label>`:''}`;
+ const bg=sheet(own?(id?T('Oefening bewerken','Edit exercise','Editar exercício'):T('Eigen oefening','Own exercise','Exercício próprio')):e.n,body,`<button class="btn" id="xs">${T('Opslaan','Save','Guardar')}</button>`);
  const dp=()=>{const g=bg.querySelector('#xps');if(g)g.innerHTML=POSES.map(p=>`<button data-p="${p}" class="${p===pose?'on':''}" aria-label="${p}">${fig(p,flip)}</button>`).join('')};
  dp();
  bg.querySelector('#xps')?.addEventListener('click',ev=>{const b=ev.target.closest('[data-p]');if(b){pose=b.dataset.p;dp()}});
  bg.querySelector('#xf')?.addEventListener('change',ev=>{flip=ev.target.checked;dp()});
  bg.querySelector('#xs').onclick=()=>{
   const p=bg.querySelector('#xp').value,o=bg.querySelector('#xo').value.trim();
-  if(own){const n=bg.querySelector('#xn').value.trim();if(!n){toast('Geef de oefening een naam');return}
+  if(own){const n=bg.querySelector('#xn').value.trim();if(!n)return toast(T('Geef de oefening een naam','Give the exercise a name','Dá um nome ao exercício'));
    D.custom[e.id]={id:e.id,n,c:bg.querySelector('#xc').value,p,obj:o,pose,f:flip,t:bg.querySelector('#xt').value.split('\n').map(s=>s.trim()).filter(Boolean)}}
-  else D.over[e.id]={p,obj:o};
-  save();bg.remove();toast('Opgeslagen');render()};
+  else{const b=BASE[e.id];D.over[e.id]=o&&o!==(b.o?OBJ[b.o][LI[LANG]]:'')?{p,obj:o}:{p}}
+  save();bg.remove();toast(T('Opgeslagen','Saved','Guardado'));render()};
 }
 
-/* ---------- settings ---------- */
+/* ---------- instellingen ---------- */
 function vSet(){
  const s=D.set,sw=(k,l,d)=>`<li><div><b>${l}</b><span class="small muted">${d}</span></div><button class="sw" role="switch" aria-checked="${!!s[k]}" data-a="stg" data-k="${k}" aria-label="${l}"></button></li>`,
- num=(id,l,d,v)=>`<li><div><b>${l}</b><span class="small muted">${d}</span></div><input class="inp" type="number" inputmode="numeric" min="0" max="120" id="${id}" value="${v}"></li>`;
- app.innerHTML=`<header class="top"><h1>Instellingen</h1></header><ul class="set wl">
- ${sw('sound','Geluiden','Tikjes in de laatste 3 seconden, belletje aan het eind')}
- ${sw('voice','Voorlezen','Noemt de volgende oefening hardop')}
- ${sw('wake','Scherm aan houden','Tijdens een workout')}
- ${num('s-prep','Voorbereiding bij start','Seconden voor de eerste oefening',s.prep)}
+ num=(id,l,d,v)=>`<li><div><b>${l}</b><span class="small muted">${d}</span></div><input class="inp" type="number" inputmode="numeric" min="0" max="120" id="${id}" value="${v}"></li>`,
+ H=t=>`<h2 style="font-size:24px;margin:22px 0 4px;color:var(--blue)">${t}</h2>`;
+ app.innerHTML=`<header class="top"><h1>${T('Instellingen','Settings','Definições')}</h1></header>
+ <label class="f">${T('Taal','Language','Idioma')}<select id="s-lang">${Object.entries(LANGS).map(([k,n])=>`<option value="${k}"${LANG===k?' selected':''}>${n}</option>`).join('')}</select></label>
+ ${ACCT?`${H(T('Account','Account','Conta'))}<p style="margin:0 0 6px">${T('Ingelogd als','Logged in as','Sessão iniciada como')} <b>${esc(ACCT.name)}</b></p><p class="small" data-sync="${SYNC}"><span class="dot"></span> <span class="sl">${SYNCT()[SYNC]}</span></p>
+ <div class="tl" style="margin:6px 0 12px"><div><b>${T('Vindbaar voor anderen','Visible to others','Visível para outros')}</b><div class="small muted">${T('Anderen zien je naam en kunnen je workouts sturen','Others see your name and can send you workouts','Outros veem o teu nome e podem enviar-te treinos')}</div></div><button class="sw" role="switch" aria-checked="${ACCT.vis!==false}" data-a="vis" aria-label="${T('Vindbaar voor anderen','Visible to others','Visível para outros')}"></button></div>
+ <div class="row"><button class="btn sec" data-a="syncnow">${T('Nu synchroniseren','Sync now','Sincronizar')}</button><button class="btn sec" data-a="logout">${T('Uitloggen','Log out','Sair')}</button></div>`:''}
+ ${H(T('Tijdens de workout','During the workout','Durante o treino'))}
+ <ul class="set wl">
+ ${sw('sound',T('Geluiden','Sounds','Sons'),T('Tikjes in de laatste 3 seconden, belletje aan het eind','Ticks in the last 3 seconds, a bell at the end','Toques nos últimos 3 segundos, sino no fim'))}
+ ${sw('voice',T('Voorlezen','Read aloud','Ler em voz alta'),T('Noemt de volgende oefening hardop','Announces the next exercise','Anuncia o próximo exercício'))}
+ ${sw('wake',T('Scherm aan houden','Keep screen on','Manter ecrã ligado'),T('Tijdens een workout','During a workout','Durante um treino'))}
+ ${num('s-prep',T('Voorbereiding bij start','Get-ready time','Preparação inicial'),T('Seconden voor de eerste oefening','Seconds before the first exercise','Segundos antes do primeiro exercício'),s.prep)}
  </ul>
- <h2 style="font-size:24px;margin:22px 0 4px;color:var(--blue)">Slimme pauzes</h2>
- <p class="small muted" style="margin:0">Bij workouts met slimme pauzes telt de langste van de twee plekken: van opdrukken naar optrekken krijg je dus de objecttijd.</p>
- <ul class="set wl">${num('pl-grond','Grond','Opdrukken, planken, buikspieren, burpees',s.pl.grond)}${num('pl-staand','Staand','Klapsprongen, hurkzitten, rekken',s.pl.staand)}${num('pl-object','Met object','Stoel, muur, stang, trede, gewichten',s.pl.object)}</ul>
- ${acctHTML()}
- <h2 style="font-size:24px;margin:22px 0 4px;color:var(--blue)">Back-up en delen</h2>
- <p class="small muted" style="margin:0 0 10px">Al je workouts en eigen oefeningen in één code. Bewaar hem, of plak hem op een ander toestel.</p>
- <div class="row"><button class="btn sec" data-a="backup">Back-upcode kopiëren</button><button class="btn sec" data-a="import">Code plakken</button></div>
- <h2 style="font-size:24px;margin:22px 0 4px;color:var(--blue)">Over</h2>
- <p class="small muted">Tijdens een workout veeg je naar links voor de volgende oefening en naar rechts voor de vorige.</p>
- <p class="small muted">Nagebouwd naar het idee van Feeel, met eigen lijntekeningen. ${CLOUD?'Zonder account blijft alles op dit toestel; met account ook online.':'Alles blijft op dit toestel bewaard.'} Uitleg is algemeen; luister naar je lichaam.</p>
- <button class="btn warn" data-a="reset">Alles terugzetten</button>`;
+ ${H(T('Slimme pauzes','Smart breaks','Pausas inteligentes'))}
+ <p class="small muted" style="margin:0">${T('De langste van de twee plekken telt: van opdrukken naar optrekken krijg je de objecttijd.','The longer of the two places counts: from push-ups to pull-ups you get the object time.','Conta o maior dos dois locais: de flexões para elevações tens o tempo de objeto.')}</p>
+ <ul class="set wl">${num('pl-grond',PLEK().grond,T('Opdrukken, planken, buikspieren, burpees','Push-ups, planks, abs, burpees','Flexões, pranchas, abdominais, burpees'),s.pl.grond)}${num('pl-staand',PLEK().staand,T('Klapsprongen, hurkzitten, rekken','Jumping jacks, squats, stretches','Polichinelos, agachamentos, alongamentos'),s.pl.staand)}${num('pl-object',PLEK().object,T('Stoel, muur, stang, trede, gewichten','Chair, wall, bar, step, weights','Cadeira, parede, barra, degrau, pesos'),s.pl.object)}</ul>
+ ${H(T('Back-up','Backup','Cópia de segurança'))}
+ <p class="small muted" style="margin:0 0 10px">${T('Al je workouts en eigen oefeningen in één code.','All your workouts and own exercises in one code.','Todos os teus treinos e exercícios num só código.')}</p>
+ <div class="row"><button class="btn sec" data-a="backup">${T('Back-upcode kopiëren','Copy backup code','Copiar código')}</button><button class="btn sec" data-a="import">${T('Code plakken','Paste code','Colar código')}</button></div>
+ ${H(T('Over','About','Sobre'))}
+ <p class="small muted">${T('Tijdens een workout veeg je naar links voor de volgende oefening en naar rechts voor de vorige.','During a workout, swipe left for the next exercise and right for the previous one.','Durante um treino, desliza para a esquerda para o próximo exercício e para a direita para o anterior.')}</p>
+ <p class="small muted">${T('Gebaseerd op het idee van Feeel, met eigen lijntekeningen. Uitleg is algemeen; luister naar je lichaam.','Based on the idea of Feeel, with our own line drawings. Instructions are general; listen to your body.','Baseado na ideia da Feeel, com desenhos próprios. As instruções são gerais; ouve o teu corpo.')}</p>
+ <div class="row">${ACCT?`<button class="btn warn" data-a="delacct">${T('Account verwijderen','Delete account','Apagar conta')}</button>`:''}<button class="btn warn" data-a="reset">${T('Workouts terugzetten','Reset workouts','Repor treinos')}</button></div>`;
+ document.getElementById('s-lang').onchange=e=>{setLang(e.target.value);D.set.lang=LANG;save();render()};
  for(const[id,set]of[['s-prep',v=>s.prep=v],['pl-grond',v=>s.pl.grond=v],['pl-staand',v=>s.pl.staand=v],['pl-object',v=>s.pl.object=v]])
   document.getElementById(id).onchange=e=>{set(Math.max(0,Math.min(120,parseInt(e.target.value)||0)));save()};
 }
 
-/* ---------- share / import ---------- */
+/* ---------- delen ---------- */
 const enc=o=>'7MIN1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 const b64u=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const unb64=t=>JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/')))));
@@ -548,92 +598,91 @@ const payload=w=>{const cu={};w.items.forEach(i=>{if(D.custom[i.e])cu[i.e]=D.cus
 const fileName=n=>(String(n).replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'workout')+'.7minutes.json';
 let INBOX=[];
 function codeSheet(title,text,code){
- const bg=sheet(title,`<p class="muted" style="margin-top:0">${text}</p><textarea readonly id="cc" style="font-size:13px;min-height:140px">${esc(code)}</textarea>`,`<button class="btn" id="ccp">Kopiëren</button>`);
+ const bg=sheet(title,`<p class="muted" style="margin-top:0">${text}</p><textarea readonly id="cc" style="font-size:13px;min-height:140px">${esc(code)}</textarea>`,`<button class="btn" id="ccp">${T('Kopiëren','Copy','Copiar')}</button>`);
  bg.querySelector('#ccp').onclick=()=>copy(code,bg.querySelector('#cc'));
 }
-async function copy(t,el){try{await navigator.clipboard.writeText(t);toast('Gekopieerd')}catch(e){if(el){el.select();toast('Selecteer en kopieer handmatig')}}}
+async function copy(t,el){try{await navigator.clipboard.writeText(t);toast(T('Gekopieerd','Copied','Copiado'))}catch(e){if(el){el.select();toast(T('Selecteer en kopieer handmatig','Select and copy manually','Seleciona e copia manualmente'))}}}
 const OPT=(k,t,d)=>`<button class="opt" data-s="${k}"><b>${t}</b><span class="small muted">${d}</span></button>`;
 function shareW(w){
  const o=payload(w);
- const bg=sheet(`"${w.name}" delen`,`<div class="opts">
-  ${CLOUD&&ACCT?OPT('user','Naar een andere gebruiker','Komt meteen binnen in hun app'):''}
-  ${WEB?OPT('link','Link sturen','Via WhatsApp, Signal, mail… Opent direct in de app'):''}
-  ${OPT('file','Als bestand','Een klein .json-bestandje om door te sturen of te bewaren')}
-  ${OPT('code','Als tekstcode','Kopieer en plak, werkt overal')}</div><div id="sx"></div>
-  ${CLOUD&&!ACCT?'<p class="small muted">Log in bij Instellingen om ook rechtstreeks naar andere gebruikers te sturen.</p>':''}`);
+ const bg=sheet(`"${w.name}" ${T('delen','share','partilhar')}`,`<div class="opts">
+  ${CLOUD&&ACCT?OPT('user',T('Naar een andere gebruiker','To another user','Para outro utilizador'),T('Komt meteen binnen in hun app','Arrives straight in their app','Chega logo à app deles')):''}
+  ${WEB?OPT('link',T('Link sturen','Send a link','Enviar ligação'),T('Via WhatsApp, Signal, mail… Opent direct in de app','Via WhatsApp, Signal, email… Opens straight in the app','Por WhatsApp, Signal, email… Abre logo na app')):''}
+  ${OPT('file',T('Als bestand','As a file','Como ficheiro'),T('Een klein bestandje om door te sturen of te bewaren','A small file to send or keep','Um pequeno ficheiro para enviar ou guardar'))}
+  ${OPT('code',T('Als tekstcode','As a text code','Como código'),T('Kopieer en plak, werkt overal','Copy and paste, works anywhere','Copia e cola, funciona sempre'))}</div><div id="sx"></div>`);
  const sx=bg.querySelector('#sx');
  bg.querySelector('.opts').onclick=async e=>{const b=e.target.closest('[data-s]');if(!b)return;const k=b.dataset.s;
   bg.querySelectorAll('.opt').forEach(x=>x.classList.toggle('on',x===b));
-  if(k==='code'){sx.innerHTML=`<textarea readonly id="cc" style="font-size:13px;min-height:110px">${esc(enc(o))}</textarea><button class="btn" id="ccp">Kopiëren</button>`;sx.querySelector('#ccp').onclick=()=>copy(enc(o),sx.querySelector('#cc'))}
+  if(k==='code'){sx.innerHTML=`<textarea readonly id="cc" style="font-size:13px;min-height:110px">${esc(enc(o))}</textarea><button class="btn" id="ccp">${T('Kopiëren','Copy','Copiar')}</button>`;sx.querySelector('#ccp').onclick=()=>copy(enc(o),sx.querySelector('#cc'))}
   if(k==='file'){const txt=JSON.stringify(o,null,1),fn=fileName(w.name);
    try{const f=new File([txt],fn,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:w.name});return}}catch(err){if(err&&err.name==='AbortError')return}
-   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=fn;document.body.append(a);a.click();a.remove();sx.innerHTML=`<p class="small">Opgeslagen als <b>${esc(fn)}</b>. Je vriend opent het in 7 minutes via het deelicoon, dan <i>Bestand kiezen</i>.</p>`}catch(err){toast('Bestand maken lukte hier niet. Gebruik de tekstcode.')}}
-  if(k==='link'){sx.innerHTML='<p class="small muted">Link maken…</p>';let url='';
-   if(CLOUD&&ACCT&&navigator.onLine){try{const r=await rpc('seven_share_create',{p_name:ACCT.name,p_pin:ACCT.pin,p_payload:o});if(r.ok)url=WEB+'?w='+r.code}catch(err){}}
+   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=fn;document.body.append(a);a.click();a.remove();sx.innerHTML=`<p class="small">${T('Opgeslagen als','Saved as','Guardado como')} <b>${esc(fn)}</b>. ${T('Openen in de app via het deelicoon, dan Bestand kiezen.','Open it in the app via the share icon, then Choose file.','Abre na app pelo ícone de partilha e depois Escolher ficheiro.')}</p>`}catch(err){toast(T('Bestand maken lukte niet. Gebruik de tekstcode.','Could not create a file. Use the text code.','Não foi possível criar o ficheiro. Usa o código.'))}}
+  if(k==='link'){sx.innerHTML=`<p class="small muted">…</p>`;let url='';
+   if(CLOUD&&ACCT&&navigator.onLine){try{const r=await rpc('seven_share_create',{...me(),p_payload:o});if(r.ok)url=WEB+'?w='+r.code}catch(err){}}
    if(!url)url=WEB+'#w='+b64u(o);
-   const text=`${o.from?o.from+' deelt':'Hier is'} de workout "${w.name}" met je. Open hem in 7 minutes:`;
-   sx.innerHTML=`<input type="text" readonly id="lu" value="${esc(url)}"><div class="row" style="margin-top:10px"><button class="btn" id="lsh">Delen…</button><a class="btn sec" href="https://wa.me/?text=${encodeURIComponent(text+' '+url)}" target="_blank" rel="noopener">WhatsApp</a><button class="btn sec" id="lcp">Kopiëren</button></div>`;
+   const text=o.from?T(`${o.from} deelt de workout "${w.name}" met je in 7 minutes:`,`${o.from} shares the workout "${w.name}" with you in 7 minutes:`,`${o.from} partilha o treino "${w.name}" contigo na 7 minutes:`):T(`De workout "${w.name}" in 7 minutes:`,`The workout "${w.name}" in 7 minutes:`,`O treino "${w.name}" na 7 minutes:`);
+   sx.innerHTML=`<input type="text" readonly id="lu" value="${esc(url)}"><div class="row" style="margin-top:10px"><button class="btn" id="lsh">${T('Delen…','Share…','Partilhar…')}</button><a class="btn sec" href="https://wa.me/?text=${encodeURIComponent(text+' '+url)}" target="_blank" rel="noopener">WhatsApp</a><button class="btn sec" id="lcp">${T('Kopiëren','Copy','Copiar')}</button></div>`;
    sx.querySelector('#lcp').onclick=()=>copy(text+' '+url,sx.querySelector('#lu'));
-   const sh=sx.querySelector('#lsh');if(!navigator.share)sh.remove();else sh.onclick=()=>navigator.share({title:'7 minutes workout',text,url}).catch(()=>{})}
-  if(k==='user'){sx.innerHTML='<p class="small muted">Gebruikers laden…</p>';let ppl=[];
-   try{const r=await rpc('seven_people',{p_name:ACCT.name,p_pin:ACCT.pin});if(!r.ok)throw 0;ppl=r.people}catch(err){sx.innerHTML='<p class="small">Geen verbinding. Probeer het als je internet hebt.</p>';return}
-   if(!ppl.length){sx.innerHTML='<p class="small muted">Er zijn nog geen andere vindbare gebruikers. Stuur ze een link naar de app!</p>';return}
-   sx.innerHTML=`<input type="search" id="uq" placeholder="Zoek een naam"><ul class="wl ppl" id="ul"></ul>`;
-   const dr=q=>{sx.querySelector('#ul').innerHTML=ppl.filter(n=>n.toLowerCase().includes(q.toLowerCase())).map(n=>`<li><span class="av">${esc(n[0].toUpperCase())}</span><b style="flex:1">${esc(n)}</b><button class="btn sec" data-to="${esc(n)}">Sturen</button></li>`).join('')||'<p class="small muted">Niemand gevonden.</p>'};
+   const sh=sx.querySelector('#lsh');if(!navigator.share)sh.remove();else sh.onclick=()=>navigator.share({title:'7 minutes',text,url}).catch(()=>{})}
+  if(k==='user'){sx.innerHTML=`<p class="small muted">…</p>`;let ppl=[];
+   try{const r=await rpc('seven_people',me());if(!r.ok)throw 0;ppl=r.people}catch(err){sx.innerHTML=`<p class="small">${NET()}</p>`;return}
+   if(!ppl.length){sx.innerHTML=`<p class="small muted">${T('Er zijn nog geen andere vindbare gebruikers. Stuur ze een link naar de app!','No other visible users yet. Send them a link to the app!','Ainda não há outros utilizadores visíveis. Envia-lhes a ligação da app!')}</p>`;return}
+   sx.innerHTML=`<input type="search" id="uq" placeholder="${T('Zoek een naam','Search a name','Procurar nome')}"><ul class="wl ppl" id="ul"></ul>`;
+   const dr=q=>{sx.querySelector('#ul').innerHTML=ppl.filter(n=>n.toLowerCase().includes(q.toLowerCase())).map(n=>`<li><span class="av">${esc(n[0].toUpperCase())}</span><b style="flex:1">${esc(n)}</b><button class="btn sec" data-to="${esc(n)}">${T('Sturen','Send','Enviar')}</button></li>`).join('')||`<p class="small muted">${T('Niemand gevonden.','No one found.','Ninguém encontrado.')}</p>`};
    dr('');sx.querySelector('#uq').oninput=e=>dr(e.target.value);
    sx.querySelector('#ul').onclick=async e=>{const t=e.target.closest('[data-to]');if(!t)return;t.disabled=true;t.textContent='…';
-    try{const r=await rpc('seven_send',{p_name:ACCT.name,p_pin:ACCT.pin,p_to:t.dataset.to,p_payload:o});
-     if(r.ok){t.textContent='Verstuurd ✓';toast(`Verstuurd naar ${t.dataset.to}`)}else{t.disabled=false;t.textContent='Sturen';toast(r.err==='vol'?'Hun inbox zit vol':(ERR[r.err]||'Versturen lukte niet'))}}
-    catch(err){t.disabled=false;t.textContent='Sturen';toast('Geen verbinding')}}}
+    try{const r=await rpc('seven_send',{...me(),p_to:t.dataset.to,p_payload:o});
+     if(r.ok){t.textContent='✓';toast(T(`Verstuurd naar ${t.dataset.to}`,`Sent to ${t.dataset.to}`,`Enviado para ${t.dataset.to}`))}else{t.disabled=false;t.textContent=T('Sturen','Send','Enviar');toast(ERR()[r.err]||'?')}}
+    catch(err){t.disabled=false;t.textContent=T('Sturen','Send','Enviar');toast(NET())}}}
  };
 }
 function addShared(o){Object.assign(D.custom,o.cu||{});const w={...structuredClone(o.w),id:uid()};w.items=(w.items||[]).filter(i=>D.custom[i.e]||BASE[i.e]);
- D.workouts.push(w);save();toast(`"${w.name}" toegevoegd`);go({tab:'home',view:'detail',id:w.id})}
+ D.workouts.push(w);save();toast(T(`"${w.name}" toegevoegd`,`"${w.name}" added`,`"${w.name}" adicionado`));go({tab:'home',view:'detail',id:w.id})}
 function preview(o,{from,inbox}={}){
- const w=o.w;if(!w||!Array.isArray(w.items))return toast('Deze workout kan ik niet lezen');
- const cu=o.cu||{},nm=id=>(cu[id]||BASE[id]||D.custom[id]||{n:'?'}).n;from=from||o.from;
- const bg=sheet(w.name||'Workout',`${from?`<p style="margin-top:0"><b>${esc(from)}</b> deelt deze workout met je.</p>`:''}
-  <p class="row"><span class="cat c-${CATS[w.cat]?w.cat:'andere'}">${CATS[w.cat]||''}</span><span class="muted">${w.items.length} oefeningen${w.shuffle?' · geshuffeld':''}</span></p>
+ const w=o.w;if(!w||!Array.isArray(w.items))return toast(T('Deze workout kan ik niet lezen','Cannot read this workout','Não consigo ler este treino'));
+ const cu=o.cu||{},nm=id=>cu[id]?cu[id].n:(BASE[id]||D.custom[id])?ex(id).n:'?';from=from||o.from;
+ const bg=sheet(w.name||'Workout',`${from?`<p style="margin-top:0"><b>${esc(from)}</b> ${T('deelt deze workout met je.','shares this workout with you.','partilha este treino contigo.')}</p>`:''}
+  <p class="row"><span class="cat c-${CATS()[w.cat]?w.cat:'andere'}">${CATS()[w.cat]||''}</span><span class="muted">${w.items.length} ${T('oefeningen','exercises','exercícios')}${w.shuffle?' · shuffle':''}</span></p>
   <ol class="steps">${w.items.map(i=>`<li>${esc(nm(i.e))} <span class="muted small">${i.s||w.dur||30} s</span></li>`).join('')}</ol>`,
-  `${inbox?'<button class="btn warn" id="pv-no">Weigeren</button>':'<button class="btn sec" data-close>Annuleren</button>'}<button class="btn" id="pv-ok">Toevoegen</button>`);
+  `${inbox?`<button class="btn warn" id="pv-no">${T('Weigeren','Decline','Recusar')}</button>`:`<button class="btn sec" data-close>${T('Annuleren','Cancel','Cancelar')}</button>`}<button class="btn" id="pv-ok">${T('Toevoegen','Add','Adicionar')}</button>`);
  bg.querySelector('#pv-ok').onclick=async()=>{bg.remove();addShared(o);if(inbox)await dropInbox(inbox)};
  const no=bg.querySelector('#pv-no');if(no)no.onclick=async()=>{bg.remove();await dropInbox(inbox);render()};
 }
-async function dropInbox(id){INBOX=INBOX.filter(x=>x.id!==id);try{await rpc('seven_inbox_remove',{p_name:ACCT.name,p_pin:ACCT.pin,p_id:id})}catch(e){}if(!R&&!V.view&&V.tab==='home')render()}
-async function fetchInbox(){if(!CLOUD||!ACCT||!navigator.onLine)return;try{const r=await rpc('seven_inbox_list',{p_name:ACCT.name,p_pin:ACCT.pin});if(r.ok){const n=INBOX.length;INBOX=r.items||[];if(INBOX.length>n&&!R&&V.tab==='home'&&!V.view)render()}}catch(e){}}
+async function dropInbox(id){INBOX=INBOX.filter(x=>x.id!==id);try{await rpc('seven_inbox_remove',{...me(),p_id:id})}catch(e){}if(!R&&!V.view&&V.tab==='home')render()}
+async function fetchInbox(){if(!CLOUD||!ACCT||!navigator.onLine)return;try{const r=await rpc('seven_inbox_list',me());if(r.ok){const n=INBOX.length;INBOX=r.items||[];if(INBOX.length!==n&&!R&&V.tab==='home'&&!V.view)render()}}catch(e){}}
 async function readShared(t){
  t=String(t||'').trim();let m;
- if((m=t.match(/[?&]w=([a-z0-9]{5,12})\b/i))){if(!CLOUD)throw new Error('Deze link werkt alleen in de online versie van 7 minutes.');
-  const r=await rpc('seven_share_get',{p_code:m[1]});if(!r.ok)throw new Error('Deze link bestaat niet (meer).');return{...r.payload,from:r.from||r.payload.from}}
+ if((m=t.match(/[?&]w=([a-z0-9]{5,12})\b/i))){if(!CLOUD)throw new Error(T('Deze link werkt alleen in de online versie.','This link only works in the online version.','Esta ligação só funciona na versão online.'));
+  const r=await rpc('seven_share_get',{p_code:m[1]});if(!r.ok)throw new Error(ERR().link);return{...r.payload,from:r.from||r.payload.from}}
  if((m=t.match(/#w=([A-Za-z0-9_-]+)/)))return unb64(m[1]);
  if(t.startsWith('{'))return JSON.parse(t);
  const c=t.match(/7MIN1:([A-Za-z0-9+/=]+)/);if(c)return JSON.parse(decodeURIComponent(escape(atob(c[1]))));
- throw new Error('Dat is geen geldige code, link of bestand.');
+ throw new Error(T('Dat is geen geldige code, link of bestand.','That is not a valid code, link or file.','Não é um código, ligação ou ficheiro válido.'));
 }
-async function handleShared(t,bg){let o;try{o=await readShared(t)}catch(e){return toast(e.message||'Dat lukte niet')}
+async function handleShared(t,bg){let o;try{o=await readShared(t)}catch(e){return toast(e.message||NET())}
  if(o.w){if(bg)bg.remove();preview(o)}
- else if(o.workouts){if(!await ask('Back-up terugzetten? Je huidige workouts worden vervangen.','Terugzetten'))return;D=norm({...structuredClone(DEF),...o});save();if(bg)bg.remove();toast('Back-up teruggezet');go({tab:'home'})}
- else toast('Onbekende code')}
+ else if(o.workouts){if(!await ask(T('Back-up terugzetten? Je huidige workouts worden vervangen.','Restore backup? Your current workouts will be replaced.','Repor cópia? Os treinos atuais serão substituídos.'),T('Terugzetten','Restore','Repor')))return;D=norm({...fresh(),...o});save();if(bg)bg.remove();toast('✓');go({tab:'home'})}
+ else toast('?')}
 function importSheet(){
- const bg=sheet('Workout ontvangen',`<p class="muted" style="margin-top:0">Plak een link of code van een vriend, of kies een bestandje dat je hebt gekregen. Een back-upcode werkt ook.</p>
-  <textarea id="ic" placeholder="Link of code"></textarea>
-  <label class="btn sec" style="margin-top:10px">Bestand kiezen<input type="file" id="if" accept=".json,application/json,text/plain" hidden></label>`,`<button class="btn" id="ib">Importeren</button>`);
+ const bg=sheet(T('Workout ontvangen','Receive a workout','Receber treino'),`<p class="muted" style="margin-top:0">${T('Plak een link of code, of kies een bestandje dat je hebt gekregen. Een back-upcode werkt ook.','Paste a link or code, or choose a file you received. A backup code works too.','Cola uma ligação ou código, ou escolhe um ficheiro recebido. Um código de cópia também funciona.')}</p>
+  <textarea id="ic"></textarea>
+  <label class="btn sec" style="margin-top:10px">${T('Bestand kiezen','Choose file','Escolher ficheiro')}<input type="file" id="if" accept=".json,application/json,text/plain" hidden></label>`,`<button class="btn" id="ib">${T('Importeren','Import','Importar')}</button>`);
  bg.querySelector('#ib').onclick=()=>handleShared(bg.querySelector('#ic').value,bg);
  bg.querySelector('#if').onchange=async e=>{const f=e.target.files[0];if(f)handleShared(await f.text(),bg)};
 }
-/* ---------- player ---------- */
+
+/* ---------- speler ---------- */
 let R=null,AC=null;
 function audio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}}
 function tone(f,d=.08,v=.25,type='sine',when=0){if(!AC||!D.set.sound)return;try{const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
 const tick=()=>tone(1150,.05,.2,'square');
 const ding=()=>{tone(988,1.2,.3);tone(1319,1.4,.22,'sine',.12)};
-const go_=()=>{tone(660,.12,.25,'triangle');tone(990,.25,.25,'triangle',.12)};
-function say(t){if(!D.set.voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='nl-NL';const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('nl'));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+const goTone=()=>{tone(660,.12,.25,'triangle');tone(990,.25,.25,'triangle',.12)};
+function say(t){if(!D.set.voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=VOICE[LANG];const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith(LANG));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 async function wake(on){try{if(on&&D.set.wake&&navigator.wakeLock)R.wl=await navigator.wakeLock.request('screen');else if(!on&&R&&R.wl){R.wl.release();R.wl=null}}catch(e){}}
-
 function start(w,force){
  audio();
- const list=order(w,force===true);const ph=phases(w,list);if(!ph.length){toast('Deze workout heeft nog geen oefeningen');return}
+ const list=order(w,force===true),ph=phases(w,list);if(!ph.length)return toast(T('Deze workout heeft nog geen oefeningen','This workout has no exercises yet','Este treino ainda não tem exercícios'));
  R={w,list,ph,i:0,left:ph[0].s*1000,run:true,last:performance.now(),sec:-1,t0:Date.now(),force};
  const el=document.createElement('div');el.id='player';document.body.append(el);document.body.style.overflow='hidden';
  wake(true);enter();R.iv=setInterval(loop,100);
@@ -643,8 +692,8 @@ function start(w,force){
   if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&Date.now()-st<800)jump(dx<0?1:-1)},{passive:true});
 }
 function enter(){const p=R.ph[R.i],e=ex(R.list[p.i].e);R.sec=-1;
- if(p.k==='prep'){say(`${R.i===0?'We beginnen met':'Hierna'}: ${e.n}${e.p==='object'&&e.obj?', pak je '+e.obj:''}`)}
- else{go_();if(!R.ph[R.i-1]||R.ph[R.i-1].k!=='prep')say(e.n)}
+ if(p.k==='prep'){const pak=e.p==='object'&&e.obj?T(`, pak je ${e.obj}`,`, get your ${e.obj}`,`, pega na ${e.obj}`):'';say((R.i===0?T('We beginnen met','We start with','Começamos com'):T('Hierna','Next','A seguir'))+': '+e.n+pak)}
+ else{goTone();if(!R.ph[R.i-1]||R.ph[R.i-1].k!=='prep')say(e.n)}
  draw(true)}
 function loop(){if(!R||!R.run)return;const now=performance.now();R.left-=now-R.last;R.last=now;
  const s=Math.ceil(R.left/1000);if(s!==R.sec){R.sec=s;if(s<=3&&s>0)tick();draw()}
@@ -653,36 +702,41 @@ function jump(dir){const cur=R.ph[R.i];let target=cur.i+dir;
  if(dir<0&&cur.k==='ex'&&(cur.s*1000-R.left)>3000)target=cur.i;
  if(target<0)target=0;if(target>=R.list.length)return finish();
  R.i=R.ph.findIndex(p=>p.i===target);R.left=R.ph[R.i].s*1000;R.last=performance.now();enter()}
-function finish(){clearInterval(R.iv);wake(false);ding();say('Klaar, goed gedaan!');
- const el=document.getElementById('player');const tot=Math.round((Date.now()-R.t0)/1000);
- el.innerHTML=`<div class="pt"><span></span><span></span><button class="ib" data-p="close" aria-label="Sluiten">${ICO.x}</button></div><div class="done"><div style="width:180px;height:180px;color:var(--blue)">${fig('sprong')}</div><h2>Klaar!</h2><p class="muted" style="font-size:18px;margin:0">${R.list.length} oefeningen in ${fmt(tot)}</p><div class="row" style="justify-content:center"><button class="btn" data-p="again">${R.w.shuffle||R.force?'Nog een keer, nieuwe shuffle':'Nog een keer'}</button><button class="btn sec" data-p="close">Terug</button></div></div><div></div>`;R.done=true}
-function close(){if(!R)return;clearInterval(R.iv);wake(false);try{speechSynthesis.cancel()}catch(e){}document.getElementById('player')?.remove();document.body.style.overflow='';R=null;render()}
+function finish(){clearInterval(R.iv);wake(false);ding();say(T('Klaar, goed gedaan!','Done, well done!','Terminado, muito bem!'));
+ const el=document.getElementById('player'),tot=Math.round((Date.now()-R.t0)/1000);
+ el.innerHTML=`<div class="pt"><span></span><span></span><button class="ib" data-p="close" aria-label="${T('Sluiten','Close','Fechar')}">${ICO.x}</button></div><div class="done"><div style="width:180px;height:180px;color:var(--blue)">${fig('sprong')}</div><h2>${T('Klaar!','Done!','Feito!')}</h2><p class="muted" style="font-size:18px;margin:0">${R.list.length} ${T('oefeningen in','exercises in','exercícios em')} ${fmt(tot)}</p><div class="row" style="justify-content:center"><button class="btn" data-p="again">${R.w.shuffle||R.force?T('Nog een keer, nieuwe shuffle','Again, new shuffle','Outra vez, novo shuffle'):T('Nog een keer','Again','Outra vez')}</button><button class="btn sec" data-p="close">${T('Terug','Back','Voltar')}</button></div></div><div></div>`;R.done=true}
+function closeP(){if(!R)return;clearInterval(R.iv);wake(false);try{speechSynthesis.cancel()}catch(e){}document.getElementById('player')?.remove();document.body.style.overflow='';R=null;render()}
 function draw(full){const el=document.getElementById('player');if(!el||R.done)return;const p=R.ph[R.i],x=R.list[p.i],e=ex(x.e),sec=Math.max(0,Math.ceil(R.left/1000));
  const prevE=p.i>0?ex(R.list[p.i-1].e):null;
  if(full){
   el.className=p.k==='prep'?'prep':'';
-  const hint=p.k==='prep'?(R.i===0?'Maak je klaar':(e.p==='object'&&prevE?.p!=='object'?`Loop naar je ${e.obj||'object'}`:(prevE?.p==='object'&&e.p!=='object'?'Terug naar je plek':'Pauze'))):`${p.i+1} van ${R.list.length}`;
-  el.innerHTML=`<div><div class="pt"><button class="ib" data-p="close" aria-label="Stoppen">${ICO.x}</button><div class="ctr"><div class="big num" id="pn">${sec}</div><div class="ph">${esc(hint)}</div></div><span></span></div><div class="bar"><i id="pb"></i></div></div>
-  <div class="stage">${fig(e.pose,e.f)}<div class="expl" id="pe"><h2>${esc(e.n)}</h2><p>${plekChip(e).replace('chip','chip" style="color:#fff')}</p><ol class="steps">${e.t.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p style="opacity:.8;font-size:14px;margin-top:18px">Algemene uitleg. Stop als iets pijn doet.</p></div></div>
-  <div class="bt"><div class="nx">${p.k==='prep'?'Hierna:':''}</div><h2>${esc(e.n)}</h2>${e.p==='object'&&e.obj?`<span class="wh">Nodig: ${esc(e.obj)}</span>`:''}<button class="learn" data-p="learn">Uitleg</button>
-  <div class="ctl"><button data-p="prev" aria-label="Vorige">${ICO.prev}</button><button class="pp" data-p="pp" aria-label="${R.run?'Pauzeren':'Verder'}">${R.run?ICO.pause:ICO.play}</button><button data-p="next" aria-label="Volgende">${ICO.next}</button></div></div>`;
+  const hint=p.k==='prep'?(R.i===0?T('Maak je klaar','Get ready','Prepara-te'):(e.p==='object'&&prevE?.p!=='object'?T(`Loop naar je ${e.obj||'object'}`,`Go to your ${e.obj||'object'}`,`Vai até à ${e.obj||'objeto'}`):(prevE?.p==='object'&&e.p!=='object'?T('Terug naar je plek','Back to your spot','Volta ao teu lugar'):T('Pauze','Break','Pausa')))):`${p.i+1} / ${R.list.length}`;
+  el.innerHTML=`<div><div class="pt"><button class="ib" data-p="close" aria-label="Stop">${ICO.x}</button><div class="ctr"><div class="big num" id="pn">${sec}</div><div class="ph">${esc(hint)}</div></div><span></span></div><div class="bar"><i id="pb"></i></div></div>
+  <div class="stage">${fig(e.pose,e.f)}<div class="expl" id="pe"><h2>${esc(e.n)}</h2><p>${plekChip(e).replace('chip','chip" style="color:#fff')}</p><ol class="steps">${e.t.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p style="opacity:.8;font-size:14px;margin-top:18px">${T('Algemene uitleg. Stop als iets pijn doet.','General instructions. Stop if anything hurts.','Instruções gerais. Para se algo doer.')}</p></div></div>
+  <div class="bt"><div class="nx">${p.k==='prep'?T('Hierna:','Next:','A seguir:'):''}</div><h2>${esc(e.n)}</h2>${e.p==='object'&&e.obj?`<span class="wh">${T('Nodig','Needed','Precisas')}: ${esc(e.obj)}</span>`:''}<button class="learn" data-p="learn">${T('Uitleg','How to','Como fazer')}</button>
+  <div class="ctl"><button data-p="prev" aria-label="${T('Vorige','Previous','Anterior')}">${ICO.prev}</button><button class="pp" data-p="pp" aria-label="${R.run?'Pause':'Play'}">${R.run?ICO.pause:ICO.play}</button><button data-p="next" aria-label="${T('Volgende','Next','Seguinte')}">${ICO.next}</button></div></div>`;
  }
  const n=el.querySelector('#pn');if(n)n.textContent=sec;
  const done=R.ph.slice(0,R.i).reduce((a,q)=>a+q.s,0)+(p.s-R.left/1000),all=R.ph.reduce((a,q)=>a+q.s,0);
  const b=el.querySelector('#pb');if(b)b.style.width=Math.min(100,done/all*100)+'%';
 }
+
+/* ---------- klikken ---------- */
 document.addEventListener('click',async e=>{
+ const lg=e.target.closest('[data-lang]');if(lg){setLang(lg.dataset.lang);D.set.lang=LANG;store();render();return}
+ const wm=e.target.closest('[data-wm]');if(wm){WM=wm.dataset.wm;render();return}
  const tb=e.target.closest('[data-tab]');if(tb&&!tb.closest('#tabs')){go({tab:tb.dataset.tab});return}
  const pb=e.target.closest('[data-p]');
  if(pb&&R){const a=pb.dataset.p;
-  if(a==='close'){if(R.done||await ask('Workout stoppen?','Stoppen','Doorgaan'))close();return}
-  if(a==='again'){const w=R.w,f=R.force;close();start(w,f);return}
+  if(a==='close'){if(R.done||await ask(T('Workout stoppen?','Stop workout?','Parar treino?'),T('Stoppen','Stop','Parar'),T('Doorgaan','Continue','Continuar')))closeP();return}
+  if(a==='again'){const w=R.w,f=R.force;closeP();start(w,f);return}
   if(a==='pp'){audio();R.run=!R.run;R.last=performance.now();if(!R.run)try{speechSynthesis.cancel()}catch(e){}draw(true);return}
   if(a==='prev')return jump(-1);if(a==='next')return jump(1);
-  if(a==='learn'){const x=document.getElementById('pe');x.classList.toggle('on');pb.textContent=x.classList.contains('on')?'Sluit uitleg':'Uitleg';return}
+  if(a==='learn'){const x=document.getElementById('pe');x.classList.toggle('on');pb.textContent=x.classList.contains('on')?T('Sluit uitleg','Close','Fechar'):T('Uitleg','How to','Como fazer');return}
  }
  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,w=D.workouts.find(x=>x.id===b.dataset.id);
  switch(a){
+  case'startlocal':try{localStorage.setItem('7min.lang',LANG)}catch(e){}D.set.lang=LANG;store();go({tab:'home'});openPending();break;
   case'open':go({tab:'home',view:'detail',id:w.id});break;
   case'home':go({tab:'home'});break;
   case'start':start(w);break;
@@ -690,39 +744,38 @@ document.addEventListener('click',async e=>{
   case'startfix':start({...w,shuffle:false});break;
   case'new':draft=newW();dirty=false;go({tab:'home',view:'edit',isNew:true});break;
   case'edit':draft=structuredClone(w);dirty=false;go({tab:'home',view:'edit',id:w.id});break;
-  case'cancel':if(!dirty||await ask('Wijzigingen verwerpen?','Verwerpen'))go(V.isNew?{tab:'home'}:{tab:'home',view:'detail',id:V.id});break;
-  case'save':{draft.name=draft.name.trim()||'Mijn workout';if(!draft.items.length){toast('Voeg minimaal één oefening toe');break}
-   const k=D.workouts.findIndex(x=>x.id===draft.id);if(k>=0)D.workouts[k]=draft;else D.workouts.push(draft);save();go({tab:'home',view:'detail',id:draft.id});toast('Opgeslagen');break}
-  case'delw':if(await ask(`"${draft.name}" verwijderen?`,'Verwijderen')){D.workouts=D.workouts.filter(x=>x.id!==draft.id);save();go({tab:'home'})}break;
-  case'tg':draft[b.dataset.k]=!draft[b.dataset.k];if(b.dataset.k==='shuffle'&&draft.shuffle&&draft.pmode==='vast'&&draft.pause>=10)draft.pmode='slim';dirty=true;vEdit();break;
+  case'cancel':if(!dirty||await ask(T('Wijzigingen verwerpen?','Discard changes?','Descartar alterações?'),T('Verwerpen','Discard','Descartar')))go(V.isNew?{tab:'home'}:{tab:'home',view:'detail',id:V.id});break;
+  case'save':{draft.name=draft.name.trim()||T('Mijn workout','My workout','O meu treino');if(!draft.items.length){toast(T('Voeg minimaal één oefening toe','Add at least one exercise','Adiciona pelo menos um exercício'));break}
+   const k=D.workouts.findIndex(x=>x.id===draft.id);if(k>=0)D.workouts[k]=draft;else D.workouts.push(draft);save();go({tab:'home',view:'detail',id:draft.id});toast(T('Opgeslagen','Saved','Guardado'));break}
+  case'delw':if(await ask(T(`"${draft.name}" verwijderen?`,`Delete "${draft.name}"?`,`Apagar "${draft.name}"?`),T('Verwijderen','Delete','Apagar'))){D.workouts=D.workouts.filter(x=>x.id!==draft.id);save();go({tab:'home'})}break;
+  case'tg':draft[b.dataset.k]=!draft[b.dataset.k];dirty=true;vEdit();break;
   case'mv':{const i=+b.dataset.i,j=i+ +b.dataset.d;if(j>=0&&j<draft.items.length){[draft.items[i],draft.items[j]]=[draft.items[j],draft.items[i]];dirty=true;vEdit()}break}
   case'rm':draft.items.splice(+b.dataset.i,1);dirty=true;vEdit();break;
   case'pick':picker(ids=>{draft.items.push(...ids.map(e=>({e,s:null})));dirty=true;vEdit()});break;
   case'share':shareW(w);break;
   case'import':importSheet();break;
-  case'backup':codeSheet('Back-upcode','Bewaar deze code ergens veilig of plak hem in 7 minutes op je andere toestel.',enc({workouts:D.workouts,custom:D.custom,over:D.over,set:D.set}));break;
-  case'reset':if(await ask('Alles terugzetten naar de standaard? Je eigen workouts en oefeningen verdwijnen.','Terugzetten')){D=structuredClone(DEF);save();go({tab:'home'})}break;
-  case'inview':{const x=INBOX.find(y=>y.id===b.dataset.id);if(x)preview(x.payload,{from:x.from,inbox:x.id});break}
-  case'vis':{const v=!(ACCT.vis!==false);try{const r=await rpc('seven_set_visible',{p_name:ACCT.name,p_pin:ACCT.pin,p_visible:v});if(!r.ok)throw 0;ACCT.vis=v;setAcct(ACCT);b.setAttribute('aria-checked',v);toast(v?'Je bent vindbaar':'Je bent niet meer vindbaar')}catch(e){toast('Dat lukte niet, heb je internet?')}break}
-  case'login':signIn('old');break;
-  case'register':signIn('new');break;
-  case'syncnow':await pull();break;
-  case'logout':if(await ask('Uitloggen? Je workouts blijven op dit toestel staan, maar worden niet meer online bijgewerkt.','Uitloggen')){setAcct(null);SYNC='uit';render()}break;
-  case'delacct':if(await ask('Je online account en alles wat daarin staat verwijderen? Op dit toestel blijft alles staan.','Verwijderen')){try{const r=await rpc('seven_delete',{p_name:ACCT.name,p_pin:ACCT.pin});if(!r.ok){toast(ERR[r.err]||'Dat lukte niet');break}setAcct(null);SYNC='uit';toast('Online account verwijderd');render()}catch(e){toast('Geen verbinding met de server')}}break;
-  case'nobanner':try{localStorage.setItem('7min.nobanner','1')}catch(e){}render();break;
+  case'backup':codeSheet(T('Back-upcode','Backup code','Código de cópia'),T('Bewaar deze code ergens veilig of plak hem op een ander toestel.','Keep this code somewhere safe or paste it on another device.','Guarda este código num lugar seguro ou cola-o noutro dispositivo.'),enc({workouts:D.workouts,custom:D.custom,over:D.over,set:D.set}));break;
+  case'reset':if(await ask(T('Workouts terugzetten naar de standaard? Je eigen workouts en oefeningen verdwijnen.','Reset workouts to default? Your own workouts and exercises will be removed.','Repor treinos padrão? Os teus treinos e exercícios serão apagados.'),T('Terugzetten','Reset','Repor'))){D=fresh();save();go({tab:'home'})}break;
   case'stg':D.set[b.dataset.k]=!D.set[b.dataset.k];save();b.setAttribute('aria-checked',D.set[b.dataset.k]);break;
   case'exinfo':exInfo(b.dataset.e);break;
   case'newex':exForm(null);break;
+  case'inview':{const x=INBOX.find(y=>y.id===b.dataset.id);if(x)preview(x.payload,{from:x.from,inbox:x.id});break}
+  case'vis':{const v=!(ACCT.vis!==false);try{const r=await rpc('seven_set_visible',{...me(),p_visible:v});if(!r.ok)throw 0;ACCT.vis=v;setAcct(ACCT);b.setAttribute('aria-checked',v)}catch(e){toast(NET())}break}
+  case'syncnow':await pull();break;
+  case'logout':{if(D.updated>(ACCT.last||0))await push();
+   const pending=D.updated>(ACCT.last||0);
+   if(!await ask(pending?T('Niet alles is online opgeslagen (geen internet?). Toch uitloggen? Dan ben je die wijzigingen kwijt.','Not everything is saved online (no internet?). Log out anyway? Those changes will be lost.','Nem tudo está guardado online (sem internet?). Sair na mesma? Perdes essas alterações.'):T('Uitloggen? Je workouts blijven bewaard in je account.','Log out? Your workouts stay saved in your account.','Sair? Os teus treinos ficam guardados na conta.'),T('Uitloggen','Log out','Sair')))break;
+   wipeDevice();WM='login';go({view:'welcome'});break}
+  case'delacct':if(await ask(T('Je account en al je workouts definitief verwijderen?','Permanently delete your account and all your workouts?','Apagar definitivamente a tua conta e todos os treinos?'),T('Verwijderen','Delete','Apagar'))){try{const r=await rpc('seven_delete',me());if(!r.ok){toast(ERR()[r.err]||'?');break}wipeDevice();WM='new';toast('✓');go({view:'welcome'})}catch(e){toast(NET())}}break;
  }
 });
 document.addEventListener('keydown',e=>{if(!R||R.done)return;if(e.key===' '){e.preventDefault();document.querySelector('[data-p=pp]')?.click()}if(e.key==='ArrowRight')jump(1);if(e.key==='ArrowLeft')jump(-1)});
-document.addEventListener('visibilitychange',()=>{if(R&&!R.done&&document.visibilityState==='visible')wake(true)});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(R&&!R.done)wake(true);else if(ACCT)pull()});
 window.addEventListener('online',()=>{if(ACCT)pull()});
 window.addEventListener('offline',()=>{if(ACCT){SYNC='offline';syncBadge()}});
-document.addEventListener('visibilitychange',()=>{if(ACCT&&!R&&document.visibilityState==='visible')pull()});
 render();
 if(ACCT)pull();
-if(/[?&]w=|#w=/.test(location.href)){const h=location.href;try{history.replaceState(null,'',location.pathname)}catch(e){}handleShared(h)}
+if(/[?&]w=|#w=/.test(location.href)){const h=location.href;try{history.replaceState(null,'',location.pathname)}catch(e){}if(needWelcome())window.PENDING=h;else handleShared(h)}
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&location.hostname!=='localhost')try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
 </script>
