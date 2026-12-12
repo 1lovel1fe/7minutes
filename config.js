@@ -3,5 +3,5 @@
 // Je mag hetzelfde project gebruiken als de mannengroep-app.
 window.SEVEN_CFG = {
   url: 'https://davrnsqevwqxqatzsgio.supabase.co',
-  key: 'davrnsqevwqxqatzsgio'
+  key: 'sb_publishable_blaRYZSK7PIQZcJLFAUJzw_IoeiECZY'
 };
