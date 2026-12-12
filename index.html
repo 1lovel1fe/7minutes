@@ -95,6 +95,7 @@ label.f{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
 .seg button{min-height:44px;border-radius:99px;font-weight:700;color:var(--mut)}
 .seg button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 4px #0002}
 .wf{display:grid;gap:12px;text-align:start}
+.linkbtn{color:var(--blue);font-weight:600;min-height:44px;text-decoration:underline}
 .btn.big{min-height:54px;font-size:18px;width:100%}
 .btn:disabled{opacity:.6}
 .toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:600;z-index:40}
@@ -373,7 +374,7 @@ if(!CLOUD)ACCT=null;
 const setAcct=a=>{ACCT=a;try{a?localStorage.setItem(AKEY,JSON.stringify(a)):localStorage.removeItem(AKEY)}catch(e){}};
 let SYNC=ACCT?'ok':'uit',pushT=null;
 const SYNCT=()=>({ok:T('Opgeslagen in de cloud','Saved in the cloud','Guardado na nuvem'),bezig:T('Bezig met opslaan…','Saving…','A guardar…'),wacht:T('Wordt zo opgeslagen','Saving shortly','A guardar em breve'),offline:T('Offline. Wordt opgeslagen zodra je weer internet hebt.','Offline. Will save once you are back online.','Offline. Será guardado quando voltares a ter internet.'),fout:T('Opslaan lukte niet. Ik probeer het later opnieuw.','Saving failed. Will try again later.','Não foi possível guardar. Volto a tentar mais tarde.'),uit:T('Alleen op dit toestel','Only on this device','Só neste dispositivo')});
-const ERR=()=>({onbekend:T('Deze naam ken ik niet. Maak eerst een account.','Unknown name. Create an account first.','Nome desconhecido. Cria primeiro uma conta.'),pin:T('Pincode klopt niet.','Wrong PIN.','PIN incorreto.'),geblokkeerd:T('Te vaak een verkeerde pincode. Probeer het over een kwartier opnieuw.','Too many wrong PINs. Try again in 15 minutes.','Demasiados PINs errados. Tenta daqui a 15 minutos.'),bestaat:T('Deze naam is al in gebruik. Kies een andere of log in.','This name is taken. Choose another or log in.','Este nome já existe. Escolhe outro ou entra.'),ongeldig:T('Kies een naam en een pincode van 4 tot 8 cijfers.','Choose a name and a PIN of 4 to 8 digits.','Escolhe um nome e um PIN de 4 a 8 dígitos.'),groot:T('Te veel gegevens om op te slaan.','Too much data to save.','Demasiados dados para guardar.'),vol:T('Hun inbox zit vol.','Their inbox is full.','A caixa de entrada está cheia.'),link:T('Deze link bestaat niet (meer).','This link does not exist (anymore).','Esta ligação já não existe.')});
+const ERR=()=>({onbekend:T('Deze naam ken ik niet. Maak eerst een account.','Unknown name. Create an account first.','Nome desconhecido. Cria primeiro uma conta.'),pin:T('Pincode klopt niet.','Wrong PIN.','PIN incorreto.'),geblokkeerd:T('Te vaak een verkeerde pincode. Probeer het over een kwartier opnieuw.','Too many wrong PINs. Try again in 15 minutes.','Demasiados PINs errados. Tenta daqui a 15 minutos.'),bestaat:T('Deze naam is al in gebruik. Kies een andere of log in.','This name is taken. Choose another or log in.','Este nome já existe. Escolhe outro ou entra.'),ongeldig:T('Kies een naam en een pincode van 4 tot 8 cijfers.','Choose a name and a PIN of 4 to 8 digits.','Escolhe um nome e um PIN de 4 a 8 dígitos.'),groot:T('Te veel gegevens om op te slaan.','Too much data to save.','Demasiados dados para guardar.'),vol:T('Hun inbox zit vol.','Their inbox is full.','A caixa de entrada está cheia.'),link:T('Deze link bestaat niet (meer).','This link does not exist (anymore).','Esta ligação já não existe.'),geenbeheer:T('Alleen voor de beheerder.','Admins only.','Só para o administrador.')});
 const NET=()=>T('Geen verbinding met de server','No connection to the server','Sem ligação ao servidor');
 async function rpc(fn,args){const h={'Content-Type':'application/json',apikey:CFG.key};if(CFG.key.startsWith('eyJ'))h.Authorization='Bearer '+CFG.key;
  const r=await fetch(CFG.url.replace(/\/+$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:h,body:JSON.stringify(args)});const j=await r.json().catch(()=>null);
@@ -383,20 +384,22 @@ function syncBadge(msg){const t=SYNCT()[SYNC];document.querySelectorAll('[data-s
 const save=()=>{D.updated=Date.now();store();if(ACCT){SYNC='wacht';clearTimeout(pushT);pushT=setTimeout(push,1200);syncBadge()}};
 async function push(){if(!CLOUD||!ACCT)return;if(!navigator.onLine){SYNC='offline';return syncBadge()}
  SYNC='bezig';syncBadge();const v=D.updated;
- try{const r=await rpc('seven_save',{...me(),p_data:D});if(!r||!r.ok){SYNC='fout';return syncBadge(ERR()[r&&r.err])}
+ try{const r=await rpc('seven_save',{...me(),p_data:D});if(r&&r.err==='pin')return pinGone();if(!r||!r.ok){SYNC='fout';return syncBadge(ERR()[r&&r.err])}
   ACCT.last=v;setAcct(ACCT);SYNC=D.updated>v?'wacht':'ok'}catch(e){SYNC=navigator.onLine?'fout':'offline'}
  syncBadge()}
 function adopt(data){D=norm(data);if(D.set.lang&&LANGS[D.set.lang])setLang(D.set.lang);store()}
 async function pull(){if(!CLOUD||!ACCT)return;if(!navigator.onLine){SYNC='offline';return syncBadge()}
  SYNC='bezig';syncBadge();
  try{const r=await rpc('seven_login',me());
+  if(r&&r.err==='pin')return pinGone();
   if(!r||!r.ok){SYNC='fout';return syncBadge(ERR()[r&&r.err])}
-  if(ACCT.vis!==(r.visible!==false)){ACCT.vis=r.visible!==false;setAcct(ACCT)}
+  if(ACCT.vis!==(r.visible!==false)||ACCT.admin!==!!r.admin){ACCT.vis=r.visible!==false;ACCT.admin=!!r.admin;setAcct(ACCT)}
   const has=r.data&&r.data.workouts,rv=has?(r.data.updated||0):0,last=ACCT.last||0,lv=D.updated||0;
   if(has&&rv>last&&(lv<=last||rv>=lv)){adopt(r.data);ACCT.last=rv;setAcct(ACCT);SYNC='ok';if(!R)render()}
   else if(!has||lv>last){fetchInbox();return push()}
   else SYNC='ok';fetchInbox()}catch(e){SYNC=navigator.onLine?'fout':'offline'}
  syncBadge()}
+function pinGone(){wipeDevice();WM='login';if(R)closeP();toast(T('Je pincode is gewijzigd. Log opnieuw in.','Your PIN was changed. Please log in again.','O teu PIN foi alterado. Entra de novo.'));go({view:'welcome'})}
 function wipeDevice(){try{localStorage.removeItem(KEY)}catch(e){}setAcct(null);SYNC='uit';INBOX=[];D=fresh()}
 
 /* ---------- welkomstscherm ---------- */
@@ -415,6 +418,7 @@ function vWelcome(){
   <label class="row small"><input type="checkbox" id="acc-v" checked style="width:22px;height:22px"> ${T('Andere gebruikers mogen mijn naam zien, zodat we workouts kunnen delen','Other users may see my name so we can share workouts','Outros utilizadores podem ver o meu nome para partilharmos treinos')}</label>`:''}
   <button class="btn big" type="submit">${WM==='new'?T('Account maken','Create account','Criar conta'):T('Inloggen','Log in','Entrar')}</button>
  </form>
+ <button class="linkbtn" data-a="forgot">${T('Pincode vergeten?','Forgot your PIN?','Esqueceste o PIN?')}</button>
  <p class="small muted">${T('Met je naam en pincode log je in op al je toestellen. Je workouts worden online bewaard.','Use your name and PIN to log in on all your devices. Your workouts are saved online.','Com o teu nome e PIN entras em todos os teus dispositivos. Os teus treinos ficam guardados online.')}</p>`
  :`<button class="btn big" data-a="startlocal">${T('Beginnen','Start','Começar')}</button>`}
  </div>`;
@@ -433,7 +437,7 @@ async function signIn(mode){
    store();setAcct({name:r.name,pin:p,last:D.updated,vis});SYNC='ok';toast(T(`Welkom, ${r.name}!`,`Welcome, ${r.name}!`,`Bem-vindo, ${r.name}!`))}
   else{const r=await rpc('seven_login',{p_name:n,p_pin:p});
    if(!r.ok){if(btn)btn.disabled=false;return toast(ERR()[r.err]||'?')}
-   setAcct({name:r.name,pin:p,last:0,vis:r.visible!==false});
+   setAcct({name:r.name,pin:p,last:0,vis:r.visible!==false,admin:!!r.admin});
    if(r.data&&r.data.workouts){const l=LANG;adopt(r.data);if(D.set.lang!==l){setLang(l);D.set.lang=l;save()}ACCT.last=D.updated;setAcct(ACCT);SYNC='ok'}
    else{D=fresh();save();await push()}
    toast(T(`Welkom terug, ${r.name}`,`Welcome back, ${r.name}`,`Bem-vindo de volta, ${r.name}`));fetchInbox()}
@@ -557,6 +561,31 @@ function exForm(id){
   save();bg.remove();toast(T('Opgeslagen','Saved','Guardado'));render()};
 }
 
+/* ---------- pincode en beheer ---------- */
+const CONTACT=()=>{const c=(window.SEVEN_CFG||{}).contact||{};let mail='';try{mail=c.email?atob(c.email):''}catch(e){}return{wa:String(c.whatsapp||'').replace(/[^0-9]/g,''),mail}};
+function forgot(){
+ const c=CONTACT(),msg=T('Hoi, ik ben mijn pincode van 7 minutes vergeten. Mijn naam in de app is: ','Hi, I forgot my 7 minutes PIN. My name in the app is: ','Olá, esqueci o meu PIN da 7 minutes. O meu nome na app é: ');
+ const bg=sheet(T('Pincode vergeten?','Forgot your PIN?','Esqueceste o PIN?'),`<p style="margin-top:0">${T('Neem contact op met de beheerder. Die zet je pincode terug naar een tijdelijke code. Je workouts blijven gewoon bewaard. Daarna kies je bij Instellingen zelf een nieuwe pincode.','Contact the admin. They will reset your PIN to a temporary code. Your workouts stay saved. Then choose a new PIN in Settings.','Contacta o administrador. Ele repõe o teu PIN com um código temporário. Os teus treinos ficam guardados. Depois escolhe um novo PIN nas Definições.')}</p>
+ <div class="row">${c.wa?`<a class="btn" href="https://wa.me/${c.wa}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a>`:''}${c.mail?`<button class="btn sec" id="showmail">${T('Toon e-mailadres','Show email address','Mostrar email')}</button>`:''}</div><div id="mailbox" style="margin-top:12px"></div>`);
+ const sm=bg.querySelector('#showmail');if(sm)sm.onclick=()=>{const box=bg.querySelector('#mailbox');box.innerHTML=`<p style="margin:0 0 8px"><b class="mailaddr"></b></p><div class="row"><a class="btn sec" id="mlink">${T('Mail openen','Open mail','Abrir email')}</a><button class="btn sec" id="mcopy">${T('Kopiëren','Copy','Copiar')}</button></div>`;
+  box.querySelector('.mailaddr').textContent=c.mail;box.querySelector('#mlink').href='mailto:'+c.mail+'?subject=7%20minutes%20PIN&body='+encodeURIComponent(msg);box.querySelector('#mcopy').onclick=()=>copy(c.mail);sm.remove()};
+}
+function pinSheet(title,intro,onOk){
+ const bg=sheet(title,`${intro?`<p style="margin-top:0">${intro}</p>`:''}<label class="f">${T('Nieuwe pincode (4 tot 8 cijfers)','New PIN (4 to 8 digits)','Novo PIN (4 a 8 dígitos)')}<input type="password" id="np1" inputmode="numeric" maxlength="8" autocomplete="new-password"></label><br><label class="f">${T('Herhaal pincode','Repeat PIN','Repete o PIN')}<input type="password" id="np2" inputmode="numeric" maxlength="8" autocomplete="new-password"></label>`,`<button class="btn" id="npok">${T('Opslaan','Save','Guardar')}</button>`);
+ bg.querySelector('#npok').onclick=async()=>{const a=bg.querySelector('#np1').value.trim(),b=bg.querySelector('#np2').value.trim();
+  if(!/^\d{4,8}$/.test(a))return toast(ERR().ongeldig);if(a!==b)return toast(T('De pincodes zijn niet gelijk.','The PINs do not match.','Os PINs não coincidem.'));
+  if(await onOk(a))bg.remove()};
+}
+async function adminLoad(){const box=document.getElementById('adm');if(!box)return;box.innerHTML='<p class="small muted">…</p>';
+ let users=[];try{const r=await rpc('seven_admin_users',me());if(!r.ok){box.innerHTML=`<p class="small">${esc(ERR()[r.err]||'?')}</p>`;return}users=r.users}catch(e){box.innerHTML=`<p class="small">${NET()}</p>`;return}
+ box.innerHTML=`<ul class="wl ppl">${users.map(u=>`<li><span class="av">${esc(u.name[0].toUpperCase())}</span><span style="flex:1;line-height:1.3"><b>${esc(u.name)}</b>${u.admin?' <span class="small muted">(admin)</span>':''}<br><span class="small ${u.locked?'c-cardio':'muted'}">${u.locked?T('Geblokkeerd na foute pincodes','Locked after wrong PINs','Bloqueado por PINs errados'):T('Actief sinds','Active since','Ativo desde')+' '+new Date(u.created).toLocaleDateString(LANG)}</span></span><button class="btn sec" data-reset="${esc(u.name)}">${T('Pincode resetten','Reset PIN','Repor PIN')}</button></li>`).join('')}</ul>`;
+ box.onclick=e=>{const b=e.target.closest('[data-reset]');if(!b)return;const who=b.dataset.reset;const tmp=String(Math.floor(1000+Math.random()*9000));
+  ask(T(`Pincode van ${who} resetten naar ${tmp}?`,`Reset ${who}'s PIN to ${tmp}?`,`Repor o PIN de ${who} para ${tmp}?`),T('Resetten','Reset','Repor')).then(async ok=>{if(!ok)return;
+   try{const r=await rpc('seven_admin_reset',{...me(),p_target:who,p_new:tmp});if(!r.ok)return toast(ERR()[r.err]||'?');
+    const txt=T(`Hoi ${who}, je tijdelijke pincode voor 7 minutes is ${tmp}. Log in en kies bij Instellingen een nieuwe pincode.`,`Hi ${who}, your temporary 7 minutes PIN is ${tmp}. Log in and choose a new PIN in Settings.`,`Olá ${who}, o teu PIN temporário da 7 minutes é ${tmp}. Entra e escolhe um novo PIN nas Definições.`);
+    codeSheet(T('Pincode gereset','PIN reset','PIN reposto'),T('Stuur dit bericht naar','Send this message to','Envia esta mensagem a')+' '+esc(who)+':',txt);adminLoad()}catch(err){toast(NET())}})};
+}
+
 /* ---------- instellingen ---------- */
 function vSet(){
  const s=D.set,sw=(k,l,d)=>`<li><div><b>${l}</b><span class="small muted">${d}</span></div><button class="sw" role="switch" aria-checked="${!!s[k]}" data-a="stg" data-k="${k}" aria-label="${l}"></button></li>`,
@@ -566,7 +595,8 @@ function vSet(){
  <label class="f">${T('Taal','Language','Idioma')}<select id="s-lang">${Object.entries(LANGS).map(([k,n])=>`<option value="${k}"${LANG===k?' selected':''}>${n}</option>`).join('')}</select></label>
  ${ACCT?`${H(T('Account','Account','Conta'))}<p style="margin:0 0 6px">${T('Ingelogd als','Logged in as','Sessão iniciada como')} <b>${esc(ACCT.name)}</b></p><p class="small" data-sync="${SYNC}"><span class="dot"></span> <span class="sl">${SYNCT()[SYNC]}</span></p>
  <div class="tl" style="margin:6px 0 12px"><div><b>${T('Vindbaar voor anderen','Visible to others','Visível para outros')}</b><div class="small muted">${T('Anderen zien je naam en kunnen je workouts sturen','Others see your name and can send you workouts','Outros veem o teu nome e podem enviar-te treinos')}</div></div><button class="sw" role="switch" aria-checked="${ACCT.vis!==false}" data-a="vis" aria-label="${T('Vindbaar voor anderen','Visible to others','Visível para outros')}"></button></div>
- <div class="row"><button class="btn sec" data-a="syncnow">${T('Nu synchroniseren','Sync now','Sincronizar')}</button><button class="btn sec" data-a="logout">${T('Uitloggen','Log out','Sair')}</button></div>`:''}
+ <div class="row"><button class="btn sec" data-a="syncnow">${T('Nu synchroniseren','Sync now','Sincronizar')}</button><button class="btn sec" data-a="chpin">${T('Pincode wijzigen','Change PIN','Mudar PIN')}</button><button class="btn sec" data-a="logout">${T('Uitloggen','Log out','Sair')}</button></div>
+ ${ACCT.admin?`${H(T('Beheer','Admin','Administração'))}<p class="small muted" style="margin:0 0 10px">${T('Alleen jij ziet dit. Reset hier de pincode van iemand die hem vergeten is.','Only you see this. Reset the PIN of someone who forgot it.','Só tu vês isto. Repõe o PIN de quem o esqueceu.')}</p><div id="adm"><button class="btn sec" data-a="admload">${T('Gebruikers tonen','Show users','Mostrar utilizadores')}</button></div>`:''}`:''}
  ${H(T('Tijdens de workout','During the workout','Durante o treino'))}
  <ul class="set wl">
  ${sw('sound',T('Geluiden','Sounds','Sons'),T('Tikjes in de laatste 3 seconden, belletje aan het eind','Ticks in the last 3 seconds, a bell at the end','Toques nos últimos 3 segundos, sino no fim'))}
@@ -762,6 +792,9 @@ document.addEventListener('click',async e=>{
   case'inview':{const x=INBOX.find(y=>y.id===b.dataset.id);if(x)preview(x.payload,{from:x.from,inbox:x.id});break}
   case'vis':{const v=!(ACCT.vis!==false);try{const r=await rpc('seven_set_visible',{...me(),p_visible:v});if(!r.ok)throw 0;ACCT.vis=v;setAcct(ACCT);b.setAttribute('aria-checked',v)}catch(e){toast(NET())}break}
   case'syncnow':await pull();break;
+  case'forgot':forgot();break;
+  case'admload':adminLoad();break;
+  case'chpin':pinSheet(T('Pincode wijzigen','Change PIN','Mudar PIN'),'',async np=>{try{const r=await rpc('seven_change_pin',{...me(),p_new:np});if(!r.ok){toast(ERR()[r.err]||'?');return false}ACCT.pin=np;setAcct(ACCT);toast(T('Pincode gewijzigd','PIN changed','PIN alterado'));return true}catch(e){toast(NET());return false}});break;
   case'logout':{if(D.updated>(ACCT.last||0))await push();
    const pending=D.updated>(ACCT.last||0);
    if(!await ask(pending?T('Niet alles is online opgeslagen (geen internet?). Toch uitloggen? Dan ben je die wijzigingen kwijt.','Not everything is saved online (no internet?). Log out anyway? Those changes will be lost.','Nem tudo está guardado online (sem internet?). Sair na mesma? Perdes essas alterações.'):T('Uitloggen? Je workouts blijven bewaard in je account.','Log out? Your workouts stay saved in your account.','Sair? Os teus treinos ficam guardados na conta.'),T('Uitloggen','Log out','Sair')))break;

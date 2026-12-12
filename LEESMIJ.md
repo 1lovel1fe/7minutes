@@ -46,6 +46,13 @@ Bij elke workout tik je op het deelicoon. Er zijn vier manieren:
 Eigen oefeningen in een workout gaan automatisch mee.
 Heb je `supabase.sql` al eerder gedraaid? Draai hem dan nog een keer voor de deelfuncties. Er gaat niets verloren.
 
+## Pincode vergeten
+In de app staat bij "Pincode vergeten?" hoe iemand jou kan bereiken (WhatsApp en/of mail, ingesteld in `config.js`).
+Jij bent beheerder: bij Instellingen → Beheer zie je alle gebruikers en reset je een pincode naar een tijdelijke code.
+Beheerder word je één keer met deze regel in de SQL Editor:
+
+    update public.seven_users set is_admin = true where name_key = lower('Erwin');
+
 ## Een nieuwe versie uploaden
 Vervang `index.html` en verhoog in `sw.js` het nummer van `VERSIE` (bijvoorbeeld `7min-2`).
 Bij de volgende keer openen krijgt iedereen dan automatisch de nieuwe versie.

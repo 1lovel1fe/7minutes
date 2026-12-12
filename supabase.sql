@@ -23,6 +23,7 @@ create table if not exists public.seven_users (
 );
 
 alter table public.seven_users add column if not exists visible boolean not null default true;
+alter table public.seven_users add column if not exists is_admin boolean not null default false;
 alter table public.seven_users enable row level security;
 revoke all on table public.seven_users from anon, authenticated;
 
@@ -117,7 +118,7 @@ declare
 begin
   if not (a->>'ok')::boolean then return a; end if;
   select * into u from public.seven_users where id = (a->>'id')::uuid;
-  return jsonb_build_object('ok', true, 'name', u.name, 'data', u.data, 'visible', u.visible);
+  return jsonb_build_object('ok', true, 'name', u.name, 'data', u.data, 'visible', u.visible, 'admin', u.is_admin);
 end $$;
 
 -- Gegevens opslaan
@@ -262,6 +263,61 @@ declare f text;
 begin
   foreach f in array array['seven_people(text, text)','seven_set_visible(text, text, boolean)','seven_send(text, text, text, jsonb)',
     'seven_inbox_list(text, text)','seven_inbox_remove(text, text, uuid)','seven_share_create(text, text, jsonb)','seven_share_get(text)'] loop
+    execute 'revoke all on function public.' || f || ' from public';
+    execute 'grant execute on function public.' || f || ' to anon, authenticated';
+  end loop;
+end $$;
+
+-- ===== Pincode wijzigen en beheer (versie 2) =====
+alter table public.seven_users add column if not exists is_admin boolean not null default false;
+
+-- Eigen pincode wijzigen
+create or replace function public.seven_change_pin(p_name text, p_pin text, p_new text)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare a jsonb := public.seven_auth(p_name, p_pin);
+begin
+  if not (a->>'ok')::boolean then return a; end if;
+  if coalesce(p_new, '') !~ '^[0-9]{4,8}$' then return jsonb_build_object('ok', false, 'err', 'ongeldig'); end if;
+  update public.seven_users set pin_hash = crypt(p_new, gen_salt('bf')) where id = (a->>'id')::uuid;
+  return jsonb_build_object('ok', true);
+end $$;
+
+-- Beheer: lijst van alle gebruikers (alleen voor beheerders)
+create or replace function public.seven_admin_users(p_name text, p_pin text)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare a jsonb := public.seven_auth(p_name, p_pin);
+begin
+  if not (a->>'ok')::boolean then return a; end if;
+  if not exists (select 1 from public.seven_users where id = (a->>'id')::uuid and is_admin) then
+    return jsonb_build_object('ok', false, 'err', 'geenbeheer');
+  end if;
+  return jsonb_build_object('ok', true, 'users', coalesce((
+    select jsonb_agg(jsonb_build_object('name', name, 'created', created_at, 'updated', updated_at,
+             'locked', coalesce(locked_until > now(), false), 'admin', is_admin) order by lower(name))
+      from public.seven_users), '[]'::jsonb));
+end $$;
+
+-- Beheer: pincode van iemand anders resetten (en blokkade opheffen)
+create or replace function public.seven_admin_reset(p_name text, p_pin text, p_target text, p_new text)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare a jsonb := public.seven_auth(p_name, p_pin); n int;
+begin
+  if not (a->>'ok')::boolean then return a; end if;
+  if not exists (select 1 from public.seven_users where id = (a->>'id')::uuid and is_admin) then
+    return jsonb_build_object('ok', false, 'err', 'geenbeheer');
+  end if;
+  if coalesce(p_new, '') !~ '^[0-9]{4,8}$' then return jsonb_build_object('ok', false, 'err', 'ongeldig'); end if;
+  update public.seven_users set pin_hash = crypt(p_new, gen_salt('bf')), failed = 0, locked_until = null
+   where name_key = lower(trim(p_target));
+  get diagnostics n = row_count;
+  if n = 0 then return jsonb_build_object('ok', false, 'err', 'onbekend'); end if;
+  return jsonb_build_object('ok', true);
+end $$;
+
+do $$
+declare f text;
+begin
+  foreach f in array array['seven_change_pin(text, text, text)','seven_admin_users(text, text)','seven_admin_reset(text, text, text, text)'] loop
     execute 'revoke all on function public.' || f || ' from public';
     execute 'grant execute on function public.' || f || ' to anon, authenticated';
   end loop;
