@@ -239,8 +239,8 @@ ol.steps{margin:0;padding-left:22px;display:grid;gap:6px}
 #player .cnt b{color:var(--ink)}
 #player .bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
 #player .stage{position:relative;display:grid;place-items:center;padding:8px}
-#player .stage svg{width:min(70vw,46vh);height:min(70vw,46vh);color:var(--ink);transition:opacity .3s}
-#player.prep .stage svg{opacity:.4}
+#player .stage>svg{width:min(70vw,46vh);height:min(70vw,46vh);color:var(--ink);transition:opacity .3s}
+#player.prep .stage>svg{opacity:.4}
 #player .bt{background:var(--band);color:#fff;text-align:center;padding:18px 16px calc(16px + env(safe-area-inset-bottom));display:grid;gap:10px;justify-items:center}
 #player .bt .nx{font-weight:700;font-size:15px;min-height:20px}
 #player .bt h2{font-size:clamp(36px,9vw,56px)}
@@ -249,6 +249,9 @@ ol.steps{margin:0;padding-left:22px;display:grid;gap:6px}
 #player .ctl button{width:56px;height:56px;border-radius:50%;background:#fff2;display:grid;place-items:center;color:#fff}
 #player .ctl button.pp{width:72px;height:72px;background:#fff;color:var(--blue)}
 #player .ctl svg{width:28px;height:28px;fill:currentColor}
+#player .stage{cursor:pointer;-webkit-user-select:none;user-select:none}
+#player .paused{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;background:color-mix(in srgb,var(--bg) 55%,transparent);font-weight:700;color:var(--ink)}
+#player .paused svg{width:84px;height:84px;padding:20px;border-radius:50%;background:var(--blue);fill:#fff}
 #player .shufb{display:inline-flex;align-items:center;gap:6px}
 #player .shufb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #player .learn{color:#fff;font-weight:600;font-size:14px;min-height:36px;padding:0 14px;border-radius:99px;background:#0002}
@@ -965,7 +968,7 @@ function draw(full){const el=document.getElementById('player');if(!el||R.done)re
   el.className=p.k==='prep'?'prep':'';
   const hint=p.k==='prep'?(R.i===0?T('Maak je klaar','Get ready','Prepara-te'):(e.p==='object'&&prevE?.p!=='object'?T(`Loop naar je ${e.obj||'object'}`,`Go to your ${e.obj||'object'}`,`Vai até à ${e.obj||'objeto'}`):(prevE?.p==='object'&&e.p!=='object'?T('Terug naar je plek','Back to your spot','Volta ao teu lugar'):T('Pauze','Break','Pausa')))):T('Bezig','Go!','Já!');
   el.innerHTML=`<div><div class="pt"><button class="ib" data-p="close" aria-label="Stop">${ICO.x}</button><div class="ctr"><div class="big num" id="pn">${sec}</div><div class="ph">${esc(hint)}</div></div><button class="ib" data-p="list" aria-label="${T('Alle oefeningen','All exercises','Todos os exercícios')}">${ICO.list}</button></div><div class="bar"><i id="pb"></i></div><div class="cnt"><b>${p.i+1} / ${R.list.length}</b><span id="prem"></span></div></div>
-  <div class="stage">${fig(e.pose,e.f,true)}<div class="expl" id="pe"><h2>${esc(e.n)}</h2><p>${plekChip(e).replace('chip','chip" style="color:#fff')}</p><ol class="steps">${e.t.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p style="opacity:.8;font-size:14px;margin-top:18px">${T('Algemene uitleg. Stop als iets pijn doet.','General instructions. Stop if anything hurts.','Instruções gerais. Para se algo doer.')}</p></div></div>
+  <div class="stage">${fig(e.pose,e.f,true)}${R.run?'':`<div class="paused">${ICO.play}<span>${T('Tik om verder te gaan','Tap to continue','Toca para continuar')}</span></div>`}<div class="expl" id="pe"><h2>${esc(e.n)}</h2><p>${plekChip(e).replace('chip','chip" style="color:#fff')}</p><ol class="steps">${e.t.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p style="opacity:.8;font-size:14px;margin-top:18px">${T('Algemene uitleg. Stop als iets pijn doet.','General instructions. Stop if anything hurts.','Instruções gerais. Para se algo doer.')}</p></div></div>
   <div class="bt"><div class="nx">${p.k==='prep'?T('Hierna:','Next:','A seguir:'):''}</div><h2>${esc(e.n)}</h2>${e.p==='object'&&e.obj?`<span class="wh">${T('Nodig','Needed','Precisas')}: ${esc(e.obj)}</span>`:''}<div class="row" style="justify-content:center;gap:8px"><button class="learn" data-p="learn">${T('Uitleg','How to','Como fazer')}</button>${R.i===0&&p.k==='prep'&&R.list.length>2?`<button class="learn shufb" data-p="reshuf">${ICO.shuf} ${T('Andere volgorde','Shuffle order','Baralhar')}</button>`:''}</div>
   <div class="ctl"><button data-p="prev" aria-label="${T('Vorige','Previous','Anterior')}">${ICO.prev}</button><button class="pp" data-p="pp" aria-label="${R.run?'Pause':'Play'}">${R.run?ICO.pause:ICO.play}</button><button data-p="next" aria-label="${T('Volgende','Next','Seguinte')}">${ICO.next}</button></div></div>`;
  }
@@ -981,6 +984,7 @@ document.addEventListener('click',async e=>{
  const lg=e.target.closest('[data-lang]');if(lg){setLang(lg.dataset.lang);D.set.lang=LANG;store();render();return}
  const wm=e.target.closest('[data-wm]');if(wm){WM=wm.dataset.wm;render();return}
  const tb=e.target.closest('[data-tab]');if(tb&&!tb.closest('#tabs')){go({tab:tb.dataset.tab});return}
+ const stg=R&&!R.done&&e.target.closest('#player .stage');if(stg&&!e.target.closest('.expl')){audio();R.run=!R.run;R.last=performance.now();if(!R.run)try{speechSynthesis.cancel()}catch(err){}draw(true);return}
  const pb=e.target.closest('[data-p]');
  if(pb&&R){const a=pb.dataset.p;
   if(a==='close'){if(R.done||await ask(T('Workout stoppen?','Stop workout?','Parar treino?'),T('Stoppen','Stop','Parar'),T('Doorgaan','Continue','Continuar')))closeP();return}
