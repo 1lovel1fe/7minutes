@@ -98,6 +98,8 @@ label.f{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
 .pl{list-style:none;margin:0;padding:0}
 .pl li{display:flex;gap:10px;align-items:center;padding:8px 6px;border-radius:12px;cursor:pointer}
 .pl li.done{opacity:.45}
+.pl li{transition:transform .15s;background:var(--bg)}
+.pl li.dragging{transition:none;position:relative;z-index:5;box-shadow:0 8px 24px #0003}
 .pl li.now{background:var(--card);outline:2px solid var(--blue)}
 .pl .pn{width:26px;text-align:end;font-weight:700;color:var(--mut);flex:none}
 .pl .nm{flex:1;display:grid;line-height:1.25}
@@ -530,13 +532,24 @@ function quickSheet(){
   <h3>${T('Welke oefeningen?','Which exercises?','Que exercícios?')} <span class="small muted">${T('(meerdere mogelijk)','(choose one or more)','(um ou mais)')}</span></h3><div class="qrow">${cats.map(([k,n])=>chip('groups',k,q.groups.includes(k),n)).join('')}</div>
   <h3>${T('Per oefening','Per exercise','Por exercício')}</h3><div class="qrow">${[20,30,40,45,60].map(d=>chip('dur',d,q.dur===d,d+' s')).join('')}</div>
   <div class="tl" style="margin-top:14px"><div><b>${T('Ook met spullen','Include equipment','Incluir objetos')}</b><div class="small muted">${T('Stoel, muur, stang, trede, gewichten','Chair, wall, bar, step, weights','Cadeira, parede, barra, degrau, pesos')}</div></div><button class="sw" role="switch" aria-checked="${q.obj}" data-k="obj" aria-label="${T('Ook met spullen','Include equipment','Incluir objetos')}"></button></div>
-  <p class="note" style="margin-top:14px">${w?`${w.items.length} ${T('oefeningen, willekeurig gekozen','exercises, picked at random','exercícios, escolhidos ao acaso')} · ${fmt(total(w))}`:T('Kies minstens één soort oefening.','Choose at least one kind of exercise.','Escolhe pelo menos um tipo de exercício.')}</p>`;
-  bg.querySelector('#qgo').disabled=bg.querySelector('#qsave').disabled=!w};
+  <div class="tl" style="margin-top:18px"><h3 style="margin:0">${T('Voorbeeld','Preview','Pré-visualização')}</h3><button class="pill" id="qmix">${ICO.shuf} ${T('Nieuwe mix','New mix','Nova mistura')}</button></div><div id="qlist"></div>`;
+  bg.querySelector('#qmix').onclick=()=>{cur=quickBuild(q);drawList()};
+  drawList()};
+ const drawList=()=>{const w=cur,box=bg.querySelector('#qlist');
+  bg.querySelector('#qgo').disabled=bg.querySelector('#qsave').disabled=!(w&&w.items.length);
+  if(!w){box.innerHTML=`<p class="note">${T('Kies minstens één soort oefening.','Choose at least one kind of exercise.','Escolhe pelo menos um tipo de exercício.')}</p>`;return}
+  box.innerHTML=`<p class="small muted" style="margin:6px 0">${w.items.length} ${T('oefeningen','exercises','exercícios')} · ${fmt(total(w))} · ${T('sleep aan de tekening om te verplaatsen','drag by the drawing to move','arrasta pelo desenho para mover')}</p>
+  <div class="ed"><div id="qitems">${w.items.map((x,i)=>{const e=ex(x.e);return`<div class="it"><span class="thumb drag">${fig(e.pose,e.f)}<i class="grip"></i></span><span class="nm"><b>${esc(e.n)}</b><br>${plekChip(e)}</span><input type="number" inputmode="numeric" min="3" max="600" data-qs="${i}" value="${x.s??''}" placeholder="${w.dur}" aria-label="${T('Seconden','Seconds','Segundos')}"><span class="small muted">s</span><button class="ib" data-qrm="${i}" aria-label="${T('Verwijderen','Remove','Remover')}" style="color:var(--cardio)">${ICO.del}</button></div>`}).join('')}</div></div>
+  <button class="btn sec" id="qadd" style="margin-top:10px">${ICO.plus.replace('<svg','<svg style="fill:none;stroke:currentColor;stroke-width:2.5"')} ${T('Oefening toevoegen','Add exercise','Adicionar exercício')}</button>`;
+  sortable(box.querySelector('#qitems'),'.it',null,(f,t)=>{const[m]=w.items.splice(f,1);w.items.splice(t,0,m);drawList()});
+  box.querySelectorAll('[data-qs]').forEach(el=>el.onchange=()=>{const v=parseInt(el.value);w.items[+el.dataset.qs].s=v>0?v:null;drawList()});
+  box.querySelectorAll('[data-qrm]').forEach(el=>el.onclick=()=>{w.items.splice(+el.dataset.qrm,1);drawList()});
+  box.querySelector('#qadd').onclick=()=>picker(ids=>{w.items.push(...ids.map(e=>({e,s:null})));drawList()})};
  bg.querySelector('#qs').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,v=b.dataset.v;
   if(k==='groups')q.groups=q.groups.includes(v)?q.groups.filter(x=>x!==v):[...q.groups,v];else if(k==='obj')q.obj=!q.obj;else q[k]=+v;
   D.set.quick={...q};store();draw()};
- bg.querySelector('#qgo').onclick=()=>{const w=cur;if(!w)return;save();bg.remove();start(w)};
- bg.querySelector('#qsave').onclick=()=>{const w=cur;if(!w)return;w.id=uid();w.name+=' · '+new Date().toLocaleDateString(LANG,{day:'numeric',month:'short'});D.workouts.push(w);save();bg.remove();toast(T('Opgeslagen','Saved','Guardado'));go({tab:'home',view:'detail',id:w.id})};
+ bg.querySelector('#qgo').onclick=()=>{const w=cur;if(!w||!w.items.length)return;save();bg.remove();start(w)};
+ bg.querySelector('#qsave').onclick=()=>{const w=cur;if(!w||!w.items.length)return;w.id=uid();w.name+=' · '+new Date().toLocaleDateString(LANG,{day:'numeric',month:'short'});D.workouts.push(w);save();bg.remove();toast(T('Opgeslagen','Saved','Guardado'));go({tab:'home',view:'detail',id:w.id})};
  draw();
 }
 function moreMenu(w){
@@ -559,6 +572,26 @@ function vDetail(){
  ${w.shuffle?`<div class="note"><b>${T('Bij Start geshuffeld:','With Start shuffled:','Com Iniciar aleatório:')}</b> ${T('elke keer een nieuwe volgorde','a new order every time','uma nova ordem cada vez')}${w.count?`, ${w.count} / ${w.items.length}`:''}${w.group?T(', gegroepeerd op plek',', grouped by place',', agrupado por local'):''}. ${T('Links/rechts-paren blijven bij elkaar.','Left/right pairs stay together.','Pares esquerda/direita ficam juntos.')}</div>`:''}
  <ul class="el">${w.items.map(x=>{const e=ex(x.e);return`<li><span class="thumb">${fig(e.pose,e.f)}</span><span class="nm"><b>${esc(e.n)}</b><span class="small muted">${mmss(durOf(w,x))} · ${esc(PLEK()[e.p])}${e.obj&&e.p==='object'?' ('+esc(e.obj)+')':''}</span></span></li>`}).join('')}</ul>
  <div class="stick"><button class="btn" data-a="start" data-id="${w.id}">${ICO.play} ${T('Start','Start','Iniciar')}</button><button class="btn sec" data-a="startshuf" data-id="${w.id}">${ICO.shuf.replace('<svg','<svg style="fill:none;stroke:currentColor;stroke-width:2.2"')} ${T('Start geshuffeld','Start shuffled','Iniciar aleatório')}</button></div></div>`;
+}
+
+/* ---------- slepen (gedeeld) ---------- */
+function scroller(el){for(let p=el.parentElement;p&&p!==document.body;p=p.parentElement){const o=getComputedStyle(p).overflowY;if((o==='auto'||o==='scroll')&&p.scrollHeight>p.clientHeight)return p}return window}
+function sortable(list,rowSel,can,done){if(!list)return;
+ list.addEventListener('pointerdown',e=>{const h=e.target.closest('.drag');if(!h||!list.contains(h))return;const row=h.closest(rowSel);if(!row||(can&&!can(row)))return;e.preventDefault();
+  const sc=scroller(list),top=()=>sc===window?scrollY:sc.scrollTop,box=()=>sc===window?{t:0,b:innerHeight}:(r=>({t:r.top,b:r.bottom}))(sc.getBoundingClientRect());
+  const rows=[...list.children].filter(r=>r.matches(rowSel)),from=rows.indexOf(row),hgt=row.getBoundingClientRect().height;
+  const mids=rows.map(r=>{const b=r.getBoundingClientRect();return b.top+top()+b.height/2});
+  const lo=can?Math.max(0,rows.findIndex(r=>can(r))):0,y0=e.clientY+top(),c0=mids[from];let to=from,lastY=e.clientY;
+  row.classList.add('dragging');try{h.setPointerCapture(e.pointerId)}catch(err){}
+  const place=()=>{const dy=lastY+top()-y0,cy=c0+dy;row.style.transform=`translateY(${dy}px)`;to=from;
+   for(let k=lo;k<from;k++)if(cy<mids[k]){to=k;break}
+   if(to===from)for(let k=rows.length-1;k>from;k--)if(cy>mids[k]){to=k;break}
+   rows.forEach((r,k)=>{if(r===row)return;const sft=from<to&&k>from&&k<=to?-hgt:to<from&&k>=to&&k<from?hgt:0;r.style.transform=sft?`translateY(${sft}px)`:''})};
+  const tick=setInterval(()=>{const b=box(),v=lastY<b.t+70?-10:lastY>b.b-(sc===window?140:70)?10:0;if(v){sc.scrollBy(0,v);place()}},30);
+  const move=ev=>{lastY=ev.clientY;place()};
+  const up=()=>{clearInterval(tick);h.removeEventListener('pointermove',move);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);
+   rows.forEach(r=>{r.style.transform='';r.classList.remove('dragging')});if(to!==from)done(from,to)};
+  h.addEventListener('pointermove',move);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up)});
 }
 
 /* ---------- bewerken ---------- */
@@ -593,22 +626,7 @@ function vEdit(){
  document.getElementById('w-name').oninput=e=>{w.name=e.target.value;dirty=true};
  on('w-cat',v=>w.cat=v);on('w-dur',v=>w.dur=+v);on('w-pm',v=>w.pmode=v);on('w-pause',v=>w.pause=+v);on('w-count',v=>w.count=+v);
  app.querySelectorAll('[data-sec]').forEach(el=>el.onchange=()=>{const v=parseInt(el.value);w.items[+el.dataset.sec].s=v>0?v:null;dirty=true});
- const list=document.getElementById('items');
- list.addEventListener('pointerdown',e=>{const h=e.target.closest('.drag');if(!h)return;e.preventDefault();
-  const row=h.closest('.it'),rows=[...list.children],from=rows.indexOf(row),hgt=row.getBoundingClientRect().height;
-  const mids=rows.map(r=>{const b=r.getBoundingClientRect();return b.top+scrollY+b.height/2});
-  const y0=e.pageY,c0=mids[from];let to=from,lastY=e.clientY,timer=null;
-  row.classList.add('dragging');try{h.setPointerCapture(e.pointerId)}catch(err){}
-  const place=py=>{const dy=py-y0,cy=c0+dy;row.style.transform=`translateY(${dy}px)`;to=from;
-   for(let k=0;k<from;k++)if(cy<mids[k]){to=k;break}
-   if(to===from)for(let k=rows.length-1;k>from;k--)if(cy>mids[k]){to=k;break}
-   rows.forEach((r,k)=>{if(r===row)return;const sft=from<to&&k>from&&k<=to?-hgt:to<from&&k>=to&&k<from?hgt:0;r.style.transform=sft?`translateY(${sft}px)`:''})};
-  const scroll=()=>{const v=lastY<90?-10:lastY>innerHeight-140?10:0;if(v){window.scrollBy(0,v);place(lastY+scrollY)}};
-  const move=ev=>{lastY=ev.clientY;place(ev.pageY)};
-  timer=setInterval(scroll,30);
-  const up=()=>{clearInterval(timer);h.removeEventListener('pointermove',move);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);
-   if(to!==from){const[m]=w.items.splice(from,1);w.items.splice(to,0,m);dirty=true}vEdit()};
-  h.addEventListener('pointermove',move);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up)});
+ sortable(document.getElementById('items'),'.it',null,(f,t)=>{const[m]=w.items.splice(f,1);w.items.splice(t,0,m);dirty=true;vEdit()});
 }
 const FILTERS=extra=>[['all',T('Alles','All','Todos')],...Object.entries(CATS()),...Object.entries(PLEK()).map(([k,n])=>['p:'+k,n]),...(extra?[['eigen',T('Eigen','Mine','Meus')]]:[])];
 function picker(onAdd){
@@ -839,10 +857,15 @@ function loop(){if(!R||!R.run)return;const now=performance.now();R.left-=now-R.l
  const s=Math.ceil(R.left/1000);if(s!==R.sec){R.sec=s;if(s<=3&&s>0)tick();draw()}
  if(R.left<=0){if(R.ph[R.i].k==='ex')ding();R.i++;if(R.i>=R.ph.length)return finish();R.left=R.ph[R.i].s*1000;enter()}}
 function jumpTo(target){if(target>=R.list.length)return finish();R.i=R.ph.findIndex(p=>p.i===target);R.left=R.ph[R.i].s*1000;R.last=performance.now();enter()}
-function playlist(){const cur=R.ph[R.i].i;
- const bg=sheet(`${T('Oefeningen','Exercises','Exercícios')} · ${cur+1} / ${R.list.length}`,`<ol class="pl">${R.list.map((x,i)=>{const e=ex(x.e);return`<li class="${i<cur?'done':i===cur?'now':''}" data-j="${i}"><span class="pn">${i+1}</span><span class="thumb">${fig(e.pose,e.f)}</span><span class="nm"><b>${esc(e.n)}</b><span class="small muted">${mmss(durOf(R.w,x))} · ${esc(PLEK()[e.p])}</span></span>${i===cur?`<span class="chip">${T('nu','now','agora')}</span>`:''}</li>`}).join('')}</ol>`);
- bg.querySelector('.pl').onclick=e=>{const li=e.target.closest('[data-j]');if(!li)return;bg.remove();jumpTo(+li.dataset.j)};
- setTimeout(()=>bg.querySelector('.pl .now')?.scrollIntoView({block:'center'}),50);
+function playlist(){
+ const bg=sheet('',`<p class="small muted" style="margin:0 0 8px">${T('Tik om te springen. Sleep komende oefeningen aan de tekening om de volgorde te veranderen.','Tap to jump. Drag upcoming exercises by the drawing to reorder.','Toca para saltar. Arrasta os próximos exercícios pelo desenho para reordenar.')}</p><ol class="pl"></ol>`);
+ const ol=bg.querySelector('.pl');
+ const drawPl=()=>{const cur=R.ph[R.i].i;bg.querySelector('h2').textContent=`${T('Oefeningen','Exercises','Exercícios')} · ${cur+1} / ${R.list.length}`;
+  ol.innerHTML=R.list.map((x,i)=>{const e=ex(x.e);return`<li class="${i<cur?'done':i===cur?'now':'up'}" data-j="${i}"><span class="pn">${i+1}</span><span class="thumb${i>cur?' drag':''}">${fig(e.pose,e.f)}${i>cur?'<i class="grip"></i>':''}</span><span class="nm"><b>${esc(e.n)}</b><span class="small muted">${mmss(durOf(R.w,x))} · ${esc(PLEK()[e.p])}</span></span>${i===cur?`<span class="chip">${T('nu','now','agora')}</span>`:''}</li>`}).join('')};
+ drawPl();
+ sortable(ol,'li',li=>li.classList.contains('up'),(f,t)=>{const cp=R.ph[R.i];const[m]=R.list.splice(f,1);R.list.splice(t,0,m);R.ph=phases(R.w,R.list);R.i=Math.max(0,R.ph.findIndex(p=>p.i===cp.i&&p.k===cp.k));draw(true);drawPl()});
+ ol.onclick=e=>{if(e.target.closest('.drag'))return;const li=e.target.closest('[data-j]');if(!li)return;bg.remove();jumpTo(+li.dataset.j)};
+ setTimeout(()=>ol.querySelector('.now')?.scrollIntoView({block:'center'}),50);
 }
 function jump(dir){const cur=R.ph[R.i];let target=cur.i+dir;
  if(dir<0&&cur.k==='ex'&&(cur.s*1000-R.left)>3000)target=cur.i;
