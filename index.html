@@ -117,6 +117,10 @@ label.f{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
 .pl li.now{background:var(--card);outline:2px solid var(--blue)}
 .pl .pn{width:26px;text-align:end;font-weight:700;color:var(--mut);flex:none}
 .pl .nm{flex:1;display:grid;line-height:1.25}
+.ptop{padding:0 16px 4px;display:grid;gap:8px;border-bottom:1px solid var(--line)}
+.ptop .esum{position:static;margin:0}
+.ptop .filters{padding:0 0 8px}
+.plus{color:var(--rek);font-weight:700}
 .esum{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px 14px;margin:0 0 6px;border-radius:14px;background:var(--card);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:16px}
 .esum b{font-size:18px}
 .esum svg{width:20px;height:20px;fill:none;stroke:var(--blue);stroke-width:2.2;stroke-linecap:round}
@@ -600,7 +604,7 @@ function quickSheet(){
   sortable(box.querySelector('#qitems'),'.it',null,(f,t)=>{const[m]=w.items.splice(f,1);w.items.splice(t,0,m);drawList()});
   box.querySelectorAll('[data-qs]').forEach(el=>el.onchange=()=>{const v=parseInt(el.value);w.items[+el.dataset.qs].s=v>0?v:null;drawList()});
   box.querySelectorAll('[data-qrm]').forEach(el=>el.onclick=()=>{quickReplace(q,w,+el.dataset.qrm);drawList()});
-  box.querySelector('#qadd').onclick=()=>picker(ids=>{w.items.push(...ids.map(e=>({e,s:null})));drawList()})};
+  box.querySelector('#qadd').onclick=()=>picker(ids=>{w.items.push(...ids.map(e=>({e,s:null})));drawList()},w)};
  bg.querySelector('#qs').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,v=b.dataset.v;
   if(k==='groups')q.groups=q.groups.includes(v)?q.groups.filter(x=>x!==v):[...q.groups,v];else if(k==='obj')q.obj=!q.obj;else q[k]=+v;
   D.set.quick={...q};store();draw()};
@@ -698,15 +702,20 @@ function vEdit(){
  sortable(document.getElementById('items'),'.it',null,(f,t)=>{const[m]=w.items.splice(f,1);w.items.splice(t,0,m);autosave();vEdit()});
 }
 const FILTERS=extra=>[['all',T('Alles','All','Todos')],...Object.entries(CATS()),...Object.entries(PLEK()).map(([k,n])=>['p:'+k,n]),...(extra?[['eigen',T('Eigen','Mine','Meus')]]:[])];
-function picker(onAdd){
+function picker(onAdd,base){
  let q='',f='all',sel=[];
- const bg=sheet(T('Oefeningen toevoegen','Add exercises','Adicionar exercícios'),`<input type="search" id="pq" placeholder="${T('Zoeken','Search','Procurar')}"><div class="filters" id="pf"></div><ul class="lib pk wl" id="pl"></ul>`,`<button class="btn" id="padd"></button>`);
+ const bg=sheet(T('Oefeningen toevoegen','Add exercises','Adicionar exercícios'),`<ul class="lib pk wl" id="pl"></ul>`,`<button class="btn" id="padd"></button>`);
  const draw=()=>{
   bg.querySelector('#pf').innerHTML=FILTERS().map(([k,n])=>`<button data-f="${k}" class="${f===k?'on':''}">${n}</button>`).join('');
   const list=allEx().filter(e=>(f==='all'||e.c===f||'p:'+e.p===f)&&e.n.toLowerCase().includes(q.toLowerCase()));
   bg.querySelector('#pl').innerHTML=list.map(e=>`<li data-e="${esc(e.id)}" class="${sel.includes(e.id)?'on':''}"><span class="thumb">${fig(e.pose,e.f)}</span><span class="nm"><b>${esc(e.n)}</b><span>${plekChip(e)}</span></span>${sel.includes(e.id)?`<b class="muted">${sel.indexOf(e.id)+1}</b>`:''}<span class="ck"></span></li>`).join('')||`<p class="muted">${T('Niets gevonden.','Nothing found.','Nada encontrado.')}</p>`;
   bg.querySelector('#padd').textContent=sel.length?`${sel.length} ${T('toevoegen','add','adicionar')}`:T('Toevoegen','Add','Adicionar');
+  if(base){const items=[...base.items,...sel.map(e=>({e,s:null}))],w={...base,shuffle:false,count:0,items};
+   bg.querySelector('#psum').innerHTML=`${ICO.clock}<b>${items.length?fmt(total(w)):'0 s'}</b> <span class="muted">· ${items.length} ${T('oefeningen','exercises','exercícios')}${sel.length?` <span class="plus">(+${sel.length})</span>`:''}</span>`}
  };
+ const top=document.createElement('div');top.className='ptop';
+ top.innerHTML=`${base?'<div class="esum" id="psum"></div>':''}<input type="search" id="pq" placeholder="${T('Zoeken','Search','Procurar')}"><div class="filters" id="pf"></div>`;
+ const sh=bg.querySelector('.sheet');sh.insertBefore(top,sh.querySelector('.bd'));
  bg.querySelector('#pq').oninput=e=>{q=e.target.value;draw()};
  bg.querySelector('#pf').onclick=e=>{const b=e.target.closest('[data-f]');if(b){f=b.dataset.f;draw()}};
  bg.querySelector('#pl').onclick=e=>{const li=e.target.closest('[data-e]');if(!li)return;const id=li.dataset.e;sel=sel.includes(id)?sel.filter(x=>x!==id):[...sel,id];draw()};
@@ -998,7 +1007,7 @@ document.addEventListener('click',async e=>{
   case'tg':draft[b.dataset.k]=!draft[b.dataset.k];autosave();vEdit();break;
   case'mv':{const i=+b.dataset.i,j=i+ +b.dataset.d;if(j>=0&&j<draft.items.length){[draft.items[i],draft.items[j]]=[draft.items[j],draft.items[i]];autosave();vEdit()}break}
   case'rm':draft.items.splice(+b.dataset.i,1);autosave();vEdit();break;
-  case'pick':picker(ids=>{draft.items.push(...ids.map(e=>({e,s:null})));autosave();vEdit()});break;
+  case'pick':picker(ids=>{draft.items.push(...ids.map(e=>({e,s:null})));autosave();vEdit()},draft);break;
   case'share':shareW(w);break;
   case'more':moreMenu(w);break;
   case'quick':quickSheet();break;
