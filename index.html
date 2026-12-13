@@ -261,6 +261,8 @@ ol.steps{margin:0;padding-left:22px;display:grid;gap:6px}
 #player .stage{cursor:pointer;-webkit-user-select:none;user-select:none}
 #player .paused{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;background:color-mix(in srgb,var(--bg) 55%,transparent);font-weight:700;color:var(--ink)}
 #player .paused svg{width:84px;height:84px;padding:20px;border-radius:50%;background:var(--blue);fill:#fff}
+#player .exfig{width:150px;height:150px;margin:0 auto 12px;background:#fff;border-radius:24px;display:grid;place-items:center}
+#player .exfig svg{width:126px!important;height:126px!important;opacity:1!important}
 #player .shufb{display:inline-flex;align-items:center;gap:6px}
 #player .shufb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #player .learn{color:#fff;font-weight:600;font-size:14px;min-height:36px;padding:0 14px;border-radius:99px;background:#0002}
@@ -959,6 +961,8 @@ function audio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)
 function tone(f,d=.08,v=.25,type='sine',when=0){if(!AC||!D.set.sound)return;try{const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
 const tick=()=>tone(1150,.05,.2,'square');
 const ding=()=>{tone(988,1.2,.3);tone(1319,1.4,.22,'sine',.12)};
+const fanfare=()=>{[[523,0],[659,.13],[784,.26],[1047,.39]].forEach(([f,t])=>tone(f,.22,.22,'triangle',t));
+ [[784,.62],[988,.62],[1319,.62]].forEach(([f,t])=>tone(f,1.4,.16,'sine',t));tone(1568,.18,.12,'triangle',.62);tone(2093,.9,.1,'sine',.85)};
 const goTone=()=>{tone(660,.12,.25,'triangle');tone(990,.25,.25,'triangle',.12)};
 function say(t){if(!D.set.voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=VOICE[LANG];const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith(LANG));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 async function wake(on){try{if(on&&D.set.wake&&navigator.wakeLock)R.wl=await navigator.wakeLock.request('screen');else if(!on&&R&&R.wl){R.wl.release();R.wl=null}}catch(e){}}
@@ -981,7 +985,11 @@ function enter(){const p=R.ph[R.i],e=ex(R.list[p.i].e);R.sec=-1;
 function loop(){if(!R||!R.run)return;const now=performance.now();R.left-=now-R.last;R.last=now;
  const s=Math.ceil(R.left/1000);if(s!==R.sec){R.sec=s;if(s<=3&&s>0)tick();draw()}
  if(R.left<=0){if(R.ph[R.i].k==='ex')ding();R.i++;if(R.i>=R.ph.length)return finish();R.left=R.ph[R.i].s*1000;enter()}}
-function jumpTo(target){if(target>=R.list.length)return finish();R.i=R.ph.findIndex(p=>p.i===target);R.left=R.ph[R.i].s*1000;R.last=performance.now();enter()}
+function goEx(target){// altijd 5 seconden aftellen voor de oefening waar je naartoe stapt
+ let ei=R.ph.findIndex(p=>p.i===target&&p.k==='ex');
+ if(!(ei>0&&R.ph[ei-1].k==='prep'&&R.ph[ei-1].i===target)){R.ph.splice(ei,0,{k:'prep',i:target,s:5});ei++}
+ R.i=ei-1;R.left=5000;R.run=true;R.last=performance.now();enter()}
+function jumpTo(target){if(target>=R.list.length)return finish();goEx(target)}
 function playlist(){
  const bg=sheet('',`<p class="small muted" style="margin:0 0 8px">${T('Tik om te springen. Sleep komende oefeningen aan de puntjes om de volgorde te veranderen.','Tap to jump. Drag upcoming exercises by the dots to reorder.','Toca para saltar. Arrasta os próximos exercícios pelos pontos para reordenar.')}</p><ol class="pl"></ol>`);
  const ol=bg.querySelector('.pl');
@@ -995,8 +1003,8 @@ function playlist(){
 function jump(dir){const cur=R.ph[R.i];let target=cur.i+dir;
  if(dir<0&&cur.k==='ex'&&(cur.s*1000-R.left)>3000)target=cur.i;
  if(target<0)target=0;if(target>=R.list.length)return finish();
- R.i=R.ph.findIndex(p=>p.i===target);R.left=R.ph[R.i].s*1000;R.last=performance.now();enter()}
-function finish(){clearInterval(R.iv);wake(false);ding();say(T('Klaar, goed gedaan!','Done, well done!','Terminado, muito bem!'));
+ goEx(target)}
+function finish(){clearInterval(R.iv);wake(false);fanfare();say(T('Klaar, goed gedaan!','Done, well done!','Terminado, muito bem!'));
  const el=document.getElementById('player'),tot=Math.round((Date.now()-R.t0)/1000);
  el.innerHTML=`<div class="pt"><span></span><span></span><button class="ib" data-p="close" aria-label="${T('Sluiten','Close','Fechar')}">${ICO.x}</button></div><div class="done"><div style="width:180px;height:180px">${fig('sprong',0,true)}</div><h2>${T('Klaar!','Done!','Feito!')}</h2><p class="muted" style="font-size:18px;margin:0">${R.list.length} ${T('oefeningen in','exercises in','exercícios em')} ${fmt(tot)}</p><div class="row" style="justify-content:center"><button class="btn" data-p="again">${R.w.shuffle||R.force?T('Nog een keer, nieuwe shuffle','Again, new shuffle','Outra vez, novo shuffle'):T('Nog een keer','Again','Outra vez')}</button><button class="btn sec" data-p="close">${T('Terug','Back','Voltar')}</button></div></div><div></div>`;R.done=true}
 function closeP(){if(!R)return;clearInterval(R.iv);wake(false);try{speechSynthesis.cancel()}catch(e){}document.getElementById('player')?.remove();document.body.style.overflow='';R=null;render()}
@@ -1006,11 +1014,11 @@ function draw(full){const el=document.getElementById('player');if(!el||R.done)re
   el.className=p.k==='prep'?'prep':'';
   const hint=p.k==='prep'?(R.i===0?T('Maak je klaar','Get ready','Prepara-te'):(e.p==='object'&&prevE?.p!=='object'?T(`Loop naar je ${e.obj||'object'}`,`Go to your ${e.obj||'object'}`,`Vai até à ${e.obj||'objeto'}`):(prevE?.p==='object'&&e.p!=='object'?T('Terug naar je plek','Back to your spot','Volta ao teu lugar'):T('Pauze','Break','Pausa')))):T('Bezig','Go!','Já!');
   el.innerHTML=`<div><div class="pt"><button class="ib" data-p="close" aria-label="Stop">${ICO.x}</button><div class="ctr"><div class="big num" id="pn">${sec}</div><div class="ph">${esc(hint)}</div></div><button class="ib" data-p="list" aria-label="${T('Alle oefeningen','All exercises','Todos os exercícios')}">${ICO.list}</button></div><div class="bar"><i id="pb"></i></div><div class="cnt"><b>${p.i+1} / ${R.list.length}</b><span id="prem"></span></div></div>
-  <div class="stage">${fig(e.pose,e.f,true)}${R.run?'':`<div class="paused">${ICO.play}<span>${T('Tik om verder te gaan','Tap to continue','Toca para continuar')}</span></div>`}<div class="expl" id="pe"><h2>${esc(e.n)}</h2><p>${plekChip(e).replace('chip','chip" style="color:#fff')}</p><ol class="steps">${e.t.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p style="opacity:.8;font-size:14px;margin-top:18px">${T('Algemene uitleg. Stop als iets pijn doet.','General instructions. Stop if anything hurts.','Instruções gerais. Para se algo doer.')}</p></div></div>
+  <div class="stage">${fig(e.pose,e.f,true)}${R.run?'':`<div class="paused">${ICO.play}<span>${T('Tik om verder te gaan','Tap to continue','Toca para continuar')}</span></div>`}<div class="expl" id="pe"><div class="exfig">${fig(e.pose,e.f,true)}</div><h2>${esc(e.n)}</h2><p>${plekChip(e).replace('chip','chip" style="color:#fff')}</p><ol class="steps">${e.t.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p style="opacity:.8;font-size:14px;margin-top:18px">${T('Algemene uitleg. Stop als iets pijn doet.','General instructions. Stop if anything hurts.','Instruções gerais. Para se algo doer.')}</p></div></div>
   <div class="bt"><div class="nx">${p.k==='prep'?T('Hierna:','Next:','A seguir:'):''}</div><h2>${esc(e.n)}</h2>${e.p==='object'&&e.obj?`<span class="wh">${T('Nodig','Needed','Precisas')}: ${esc(e.obj)}</span>`:''}<div class="row" style="justify-content:center;gap:8px"><button class="learn" data-p="learn">${T('Uitleg','How to','Como fazer')}</button>${R.i===0&&p.k==='prep'&&R.list.length>2?`<button class="learn shufb" data-p="reshuf">${ICO.shuf} ${T('Andere volgorde','Shuffle order','Baralhar')}</button>`:''}</div>
   <div class="ctl"><button data-p="prev" aria-label="${T('Vorige','Previous','Anterior')}">${ICO.prev}</button><button class="pp" data-p="pp" aria-label="${R.run?'Pause':'Play'}">${R.run?ICO.pause:ICO.play}</button><button data-p="next" aria-label="${T('Volgende','Next','Seguinte')}">${ICO.next}</button></div></div>`;
  }
- if(full){const sv=el.querySelector('.stage svg');if(sv&&sv.pauseAnimations){if(p.k==='ex'&&R.run)sv.unpauseAnimations();else sv.pauseAnimations()}}
+ if(full){const sv=el.querySelector('.stage>svg');if(sv&&sv.pauseAnimations){if(p.k==='ex'&&R.run)sv.unpauseAnimations();else sv.pauseAnimations()}}
  const n=el.querySelector('#pn');if(n)n.textContent=sec;
  const done=R.ph.slice(0,R.i).reduce((a,q)=>a+q.s,0)+(p.s-R.left/1000),all=R.ph.reduce((a,q)=>a+q.s,0);
  const b=el.querySelector('#pb');if(b)b.style.width=Math.min(100,done/all*100)+'%';
