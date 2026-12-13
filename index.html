@@ -173,7 +173,11 @@ label.f{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
 #qs h3{font-size:16px;margin:16px 0 8px}
 #qs h3:first-child{margin-top:0}
 .pill svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.wlist li{gap:0}
+.wlist li{gap:0;transition:transform .15s;background:transparent}
+.wlist li.dragging{transition:none;position:relative;z-index:5;background:var(--bg);box-shadow:0 8px 24px #0003;border-radius:14px}
+.wlist{margin-bottom:96px}
+.grab{width:30px;min-height:56px;flex:none;display:grid;place-items:center;color:var(--mut);margin-left:-8px;touch-action:none;cursor:grab}
+.grab svg{width:20px;height:20px}
 .wlist .ib{width:42px;height:44px;flex:none}
 .wlist .more{color:var(--mut)}
 </style>
@@ -320,6 +324,7 @@ const ICO={
  prev:'<svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>',
  next:'<svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>',
  swap:'<svg viewBox="0 0 24 24"><path d="M4 9h13l-4-4M20 15H7l4 4"/></svg>',
+ grip:'<svg viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></g></svg>',
  clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>',
  bolt:'<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
  dots:'<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="19" r="1.6" fill="currentColor"/></svg>',
@@ -551,11 +556,12 @@ function vHome(){
   <div class="row"><button class="btn" data-a="start" data-id="${fv.id}">${PLAYF} ${T('Start','Start','Iniciar')}</button><button class="btn ghost" data-a="startshuf" data-id="${fv.id}">${SHUF} ${T('Start geshuffeld','Start shuffled','Iniciar aleatório')}</button></div></div>${fig('sprong',0,true)}</div>`:''}
  <div class="pills"><button class="pill" data-a="quick">${ICO.bolt} ${T('Snelle start','Quick start','Início rápido')}</button><button class="pill" data-a="random">${SHUF} ${T('Verras me','Surprise me','Surpreende-me')}</button></div>
  <div class="lh"><h2>${T('Workouts','Workouts','Treinos')}</h2></div>
- <ul class="wl wlist">${D.workouts.map(w=>`<li><button class="open" data-a="open" data-id="${w.id}"><b>${esc(w.name)}</b><span class="meta"><span class="cat c-${w.cat}">${CATS()[w.cat]}</span><span class="muted">${w.shuffle?T('geshuffeld','shuffled','aleatório')+' · ':''}${fmt(total(w))}</span></span></button>
+ <ul class="wl wlist" id="wlist">${D.workouts.map(w=>`<li><span class="drag grab" aria-label="${T('Slepen om te verplaatsen','Drag to move','Arrasta para mover')}" title="${T('Slepen om te verplaatsen','Drag to move','Arrasta para mover')}">${ICO.grip}</span><button class="open" data-a="open" data-id="${w.id}"><b>${esc(w.name)}</b><span class="meta"><span class="cat c-${w.cat}">${CATS()[w.cat]}</span><span class="muted">${w.shuffle?T('geshuffeld','shuffled','aleatório')+' · ':''}${fmt(total(w))}</span></span></button>
   <button class="ib" data-a="start" data-id="${w.id}" aria-label="${T('Start','Start','Iniciar')} ${esc(w.name)}">${PLAYF}</button>
   <button class="ib" data-a="startshuf" data-id="${w.id}" aria-label="${T('Start geshuffeld','Start shuffled','Iniciar aleatório')} ${esc(w.name)}">${SHUF}</button>
   <button class="ib more" data-a="more" data-id="${w.id}" aria-label="${T('Meer','More','Mais')}">${ICO.dots}</button></li>`).join('')}</ul>
  <button class="fab" data-a="new" aria-label="${T('Nieuwe workout','New workout','Novo treino')}">${ICO.plus}</button>`;
+ sortable(document.getElementById('wlist'),'li',null,(f,t)=>{const[m]=D.workouts.splice(f,1);D.workouts.splice(t,0,m);save();vHome()});
 }
 function quickUnits(q){
  const pool=allEx().filter(e=>q.groups.includes(e.c)&&(q.obj||e.p!=='object'));
