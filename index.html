@@ -117,6 +117,9 @@ label.f{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
 .pl li.now{background:var(--card);outline:2px solid var(--blue)}
 .pl .pn{width:26px;text-align:end;font-weight:700;color:var(--mut);flex:none}
 .pl .nm{flex:1;display:grid;line-height:1.25}
+.esum{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px 14px;margin:0 0 6px;border-radius:14px;background:var(--card);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:16px}
+.esum b{font-size:18px}
+.esum svg{width:20px;height:20px;fill:none;stroke:var(--blue);stroke-width:2.2;stroke-linecap:round}
 .as{font-size:13px;font-weight:600;color:var(--rek);opacity:0;transition:opacity .3s;white-space:nowrap}
 .as.on{opacity:1}
 .linkbtn{color:var(--blue);font-weight:600;min-height:44px;text-decoration:underline}
@@ -310,6 +313,7 @@ const ICO={
  prev:'<svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>',
  next:'<svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>',
  swap:'<svg viewBox="0 0 24 24"><path d="M4 9h13l-4-4M20 15H7l4 4"/></svg>',
+ clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>',
  bolt:'<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
  dots:'<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="19" r="1.6" fill="currentColor"/></svg>',
  shuf:'<svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>'
@@ -653,11 +657,17 @@ function autosave(){dirty=true;if(!draft||(!draft.items.length&&!D.workouts.some
  const k=D.workouts.findIndex(x=>x.id===w.id);if(k>=0)D.workouts[k]=w;else D.workouts.push(w);save();
  savedAt=Date.now();flashSaved()}
 let savedAt=0;
+function editSum(){const el=document.getElementById('esum');if(!el||!draft)return;const w=draft,n=w.items.length;
+ if(!n){el.innerHTML=`<span class="muted">${T('Nog geen oefeningen','No exercises yet','Ainda sem exercícios')}</span>`;return}
+ const full=total({...w,shuffle:false,count:0});
+ let sh='';if(w.shuffle&&w.count&&w.count<n){let a=0;for(let k=0;k<8;k++)a+=total(w);sh=` <span class="muted">· ${T('geshuffeld','shuffled','aleatório')} ${w.count}: ± ${fmt(a/8)}</span>`}
+ el.innerHTML=`${ICO.clock}<b>${fmt(full)}</b> <span class="muted">· ${n} ${T('oefeningen','exercises','exercícios')}</span>${sh}`}
 function flashSaved(){setTimeout(()=>{const st=document.getElementById('as');if(!st||Date.now()-savedAt>1500)return;st.textContent=T('Opgeslagen ✓','Saved ✓','Guardado ✓');st.classList.add('on');setTimeout(()=>st.classList.remove('on'),1400)},0)}
 const newW=()=>({id:uid(),name:'',cat:'kracht',dur:30,pmode:'slim',pause:10,shuffle:false,count:0,group:false,items:[]});
 function vEdit(){
  const w=draft,opt=(a,v)=>a.map(x=>`<option value="${x}"${+x===+v?' selected':''}>${x} s</option>`).join('');
  app.innerHTML=`<header class="top"><button class="ib" data-a="cancel" aria-label="${T('Terug','Back','Voltar')}">${ICO.back}</button><h1 style="font-size:30px;flex:1">${V.isNew?T('Nieuwe workout','New workout','Novo treino'):T('Bewerken','Edit','Editar')}</h1><span id="as" class="as"></span><button class="btn" data-a="save">${T('Klaar','Done','Feito')}</button></header>
+ <div class="esum" id="esum"></div>
  <div class="ed">
  <section><label class="f">${T('Naam','Name','Nome')}<input type="text" id="w-name" value="${esc(w.name)}" placeholder="${T('Naam van workout','Workout name','Nome do treino')}"></label>
  <label class="f">${T('Categorie','Category','Categoria')}<select id="w-cat">${Object.entries(CATS()).map(([k,n])=>`<option value="${k}"${w.cat===k?' selected':''}>${n}</option>`).join('')}</select></label></section>
@@ -680,10 +690,11 @@ function vEdit(){
  </section>
  ${V.isNew?'':`<section><button class="btn warn" data-a="delw">${T('Workout verwijderen','Delete workout','Apagar treino')}</button></section>`}
  </div>`;
+ editSum();
  const on=(id,f)=>{const el=document.getElementById(id);if(el)el.onchange=()=>{f(el.value);autosave();vEdit()}};
  document.getElementById('w-name').oninput=e=>{w.name=e.target.value;dirty=true;clearTimeout(asT);asT=setTimeout(autosave,500)};
  on('w-cat',v=>w.cat=v);on('w-dur',v=>w.dur=+v);on('w-pm',v=>w.pmode=v);on('w-pause',v=>w.pause=+v);on('w-count',v=>w.count=+v);
- app.querySelectorAll('[data-sec]').forEach(el=>el.onchange=()=>{const v=parseInt(el.value);w.items[+el.dataset.sec].s=v>0?v:null;autosave()});
+ app.querySelectorAll('[data-sec]').forEach(el=>el.onchange=()=>{const v=parseInt(el.value);w.items[+el.dataset.sec].s=v>0?v:null;autosave();editSum()});
  sortable(document.getElementById('items'),'.it',null,(f,t)=>{const[m]=w.items.splice(f,1);w.items.splice(t,0,m);autosave();vEdit()});
 }
 const FILTERS=extra=>[['all',T('Alles','All','Todos')],...Object.entries(CATS()),...Object.entries(PLEK()).map(([k,n])=>['p:'+k,n]),...(extra?[['eigen',T('Eigen','Mine','Meus')]]:[])];
