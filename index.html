@@ -37,6 +37,8 @@ nav.tabs button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-
 nav.tabs button.on{color:var(--blue)}
 .fig{fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
 .fig .o{stroke-width:2.4;opacity:.45}
+.fig .ph{stroke:var(--fh);fill:none}.fig .pt{stroke:var(--ft)}.fig .pa{stroke:var(--fa)}.fig .pl{stroke:var(--fl)}.fig .pw{fill:var(--fa);stroke:none}
+:root{--fh:light-dark(#ef6420,#ff8a4c);--ft:light-dark(#1b5fd6,#6ea0ff);--fa:light-dark(#d6336c,#ff6b9e);--fl:light-dark(#12a150,#4fd88a)}
 .fig.flip{transform:scaleX(-1)}
 .thumb{width:52px;height:52px;flex:none;border-radius:14px;background:var(--card);color:var(--ink);display:grid;place-items:center}
 .thumb svg{width:42px;height:42px}
@@ -120,6 +122,7 @@ label.f{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
 .hero{background:var(--band);color:#fff;border-radius:22px;padding:20px;margin:6px 0 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
 .hero h2{font-size:30px}
 .hero p{margin:4px 0 12px;opacity:.9;font-size:15px}
+.hero .fig .pt,.hero .fig .pa,.hero .fig .pl{stroke:#fff}.hero .fig .ph{stroke:#ffb27a}
 .hero .fig{width:96px;height:96px;color:#fff}
 .hero .btn{background:#fff;color:var(--band)}
 .hero .btn.ghost{background:#ffffff26;color:#fff}
@@ -218,6 +221,8 @@ ol.steps{margin:0;padding-left:22px;display:grid;gap:6px}
 #player .ctl button{width:56px;height:56px;border-radius:50%;background:#fff2;display:grid;place-items:center;color:#fff}
 #player .ctl button.pp{width:72px;height:72px;background:#fff;color:var(--band)}
 #player .ctl svg{width:28px;height:28px;fill:currentColor}
+#player .shufb{display:inline-flex;align-items:center;gap:6px}
+#player .shufb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #player .learn{color:#fff;font-weight:600;font-size:14px;min-height:36px;padding:0 14px;border-radius:99px;background:#0002}
 #player .expl{position:absolute;inset:0;background:var(--band);color:#fff;overflow:auto;padding:20px;display:none}
 #player .expl.on{display:block}
@@ -231,30 +236,42 @@ ol.steps{margin:0;padding-left:22px;display:grid;gap:6px}
 <script>
 {
 /* ---------- line-drawing poses (no photos) ---------- */
-const L=(a,b,c,d)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`,C=(x,y,r=5)=>`<circle cx="${x}" cy="${y}" r="${r}"/>`,P=d=>`<path d="${d}"/>`,G=(y=57)=>`<line class="o" x1="4" y1="${y}" x2="60" y2="${y}"/>`;
+/* ---------- bewegende lijnpoppetjes ---------- */
+// elk lichaamsdeel: [stand A, stand B]; hoofd: [[x,y],[x,y]]; o = vaste spullen; d = duur van één beweging (s)
+const S=(a,b)=>[a,b??a];
+const STAND={h:S([32,10]),t:S('32,15 32,36'),a1:S('32,20 27,28 26,35'),a2:S('32,20 37,28 38,35'),l1:S('32,36 29,46 27,56'),l2:S('32,36 35,46 37,56')};
+const GR=y=>`<polyline class="o" points="4,${y} 60,${y}"/>`;
 const POSE={
- staan:C(32,10)+L(32,15,32,36)+L(32,20,25,33)+L(32,20,39,33)+L(32,36,27,56)+L(32,36,37,56)+G(),
- sprong:C(32,10)+L(32,15,32,35)+L(32,20,21,7)+L(32,20,43,7)+L(32,35,20,55)+L(32,35,44,55)+G(),
- hurk:C(27,13)+P('M28 18 L24 36 L40 38 L38 56')+P('M24 36 L35 41 L33 56')+L(27,23,48,24)+G(),
- lunge:C(32,8)+L(32,13,32,33)+L(32,18,26,30)+L(32,18,38,30)+P('M32 33 L44 42 L44 56')+P('M32 33 L23 46 L12 55')+G(),
- plank:C(53,31,4.5)+L(49,34,26,38)+L(26,38,8,46)+P('M47 36 L47 46 L57 46')+G(47),
- opdruk:C(54,25,4.5)+L(50,28,26,34)+L(26,34,8,44)+L(47,30,47,45)+G(46),
- zijplank:C(51,18,4.5)+L(48,22,14,45)+L(45,25,45,46)+L(42,26,40,8)+G(47),
- crunch:C(19,33,4.5)+L(23,36,35,45)+P('M35 45 L45 32 L54 45')+P('M21 33 L30 27')+G(47),
- benen:C(10,40,4.5)+L(14,42,36,44)+L(36,44,58,44)+L(36,44,50,20)+L(18,43,28,46)+G(47),
- klimmer:C(54,25,4.5)+L(50,28,28,34)+L(28,34,8,44)+P('M28 34 L40 38 L34 45')+L(47,30,47,45)+G(46),
- stoel:P('M40 31 H58 M56 31 V56 M42 31 V56')+C(33,12)+L(33,17,31,35)+P('M33 21 L41 30')+P('M31 35 L16 39 L12 56')+G(),
- muur:L(52,4,52,58)+C(45,13)+L(47,18,47,36)+L(47,36,31,36)+L(31,36,31,56)+L(47,22,37,30)+G(),
- stang:L(10,6,54,6)+C(32,17)+L(32,22,22,6)+L(32,22,42,6)+L(32,22,32,40)+L(32,40,28,58)+L(32,40,36,58),
- nek:C(36,10)+L(32,16,32,36)+P('M32 20 L25 13 L33 5')+L(32,20,39,33)+L(32,36,27,56)+L(32,36,37,56)+G(),
- schouder:C(32,10)+L(32,15,32,36)+L(32,20,21,20)+L(32,20,43,20)+P('M17 16 A5 5 0 1 0 22 14')+P('M47 16 A5 5 0 1 1 42 14')+L(32,36,27,56)+L(32,36,37,56)+G(),
- kind:C(51,44,4.5)+P('M16 47 L16 39 Q30 24 46 40')+L(46,42,60,47)+L(16,47,32,47)+G(48),
- kuit:P('M20 50 H44 V57')+C(32,8)+L(32,13,32,33)+L(32,18,26,30)+L(32,18,38,30)+L(32,33,29,50)+L(32,33,35,50),
- gewicht:C(32,10)+L(32,15,32,36)+L(32,20,24,32)+L(32,20,40,32)+P('M24 32 h-2 M40 32 h2')+`<rect x="18" y="31" width="8" height="8" rx="2"/><rect x="38" y="31" width="8" height="8" rx="2"/>`+L(32,36,27,56)+L(32,36,37,56)+G(),
- rennen:C(35,9)+L(34,14,30,33)+P('M33 18 L42 26 L48 20')+P('M33 18 L24 24 L20 32')+P('M30 33 L40 42 L36 54')+P('M30 33 L22 44 L12 46')+G()
+ staan:{...STAND,a1:S('32,20 27,28 26,35','32,20 26,27 24,33'),a2:S('32,20 37,28 38,35','32,20 38,27 40,33'),o:GR(57),d:3},
+ sprong:{h:S([32,11],[32,9]),t:S('32,16 32,36','32,14 32,34'),a1:S('32,20 27,28 26,35','32,18 25,10 21,4'),a2:S('32,20 37,28 38,35','32,18 39,10 43,4'),l1:S('32,36 30,46 29,56','32,34 25,45 19,56'),l2:S('32,36 34,46 35,56','32,34 39,45 45,56'),o:GR(57),d:.9},
+ hurk:{h:S([32,9],[28,20]),t:S('32,14 32,34','29,25 25,40'),a1:S('32,19 30,27 30,34','29,28 38,29 48,29'),a2:S('32,19 34,27 34,34','29,28 38,31 48,31'),l1:S('32,34 31,45 30,56','25,40 38,43 35,56'),l2:S('32,34 33,45 34,56','25,40 36,46 32,56'),o:GR(57),d:1.8},
+ lunge:{h:S([32,9],[32,17]),t:S('32,14 32,34','32,22 32,41'),a1:S('32,19 28,27 27,34','32,26 27,33 27,40'),a2:S('32,19 36,27 37,34','32,26 37,33 37,40'),l1:S('32,34 33,45 34,56','32,41 44,46 44,56'),l2:S('32,34 31,45 30,56','32,41 24,50 14,55'),o:GR(57),d:2},
+ plank:{h:S([53,31],[53,30]),t:S('49,34 26,38','49,33 26,36'),a1:S('47,36 47,46 57,46'),a2:S('46,36 45,46 55,46'),l1:S('26,38 8,46','26,36 8,46'),l2:S('26,39 9,46','26,37 9,46'),o:GR(47),d:3},
+ opdruk:{h:S([54,24],[54,36]),t:S('50,27 26,33','50,39 26,40'),a1:S('47,29 47,37 47,45','47,40 41,40 45,45'),a2:S('46,29 46,37 46,45','46,40 40,41 44,45'),l1:S('26,33 8,44','26,40 8,44'),l2:S('26,34 9,44','26,41 9,44'),o:GR(46),d:1.8},
+ zijplank:{h:S([51,18],[51,20]),t:S('48,22 30,33','48,24 30,37'),a1:S('45,25 45,46','45,27 45,46'),a2:S('42,26 40,8','42,28 41,10'),l1:S('30,33 14,45','30,37 14,45'),l2:S('30,34 15,45','30,38 15,45'),o:GR(47),d:2.6},
+ crunch:{h:S([17,38],[21,30]),t:S('21,41 35,45','24,33 35,45'),a1:S('20,39 27,36','23,31 30,26'),a2:S('20,40 27,38','23,32 31,28'),l1:S('35,45 45,32 54,45'),l2:S('35,45 44,33 52,45'),o:GR(47),d:1.6},
+ benen:{h:S([10,40]),t:S('14,42 36,44'),a1:S('16,43 28,46'),a2:S('16,43 27,46'),l1:S('36,44 58,44'),l2:S('36,44 56,38','36,44 48,20'),o:GR(47),d:2.4},
+ klimmer:{h:S([54,25]),t:S('50,28 28,34'),a1:S('47,30 47,45'),a2:S('46,30 46,45'),l1:S('28,34 40,38 34,45','28,34 18,39 8,44'),l2:S('28,34 18,39 8,44','28,34 38,39 33,45'),o:GR(46),d:.7},
+ stoel:{h:S([34,10],[33,17]),t:S('34,15 32,33','33,22 31,40'),a1:S('34,19 38,25 41,31','33,26 36,23 41,31'),a2:S('34,19 39,25 42,31','33,26 37,24 42,31'),l1:S('32,33 17,37 13,56','31,40 18,40 13,56'),l2:S('32,33 18,38 15,56','31,40 19,41 15,56'),o:'<polyline class="o" points="40,31 58,31"/><polyline class="o" points="56,31 56,56"/><polyline class="o" points="42,31 42,56"/>'+GR(57),d:1.8},
+ muur:{h:S([45,13],[45,12]),t:S('47,18 47,36','47,17 47,36'),a1:S('47,22 37,30','47,21 37,28'),a2:S('47,22 38,31','47,21 38,29'),l1:S('47,36 31,36 31,56'),l2:S('47,37 32,37 33,56'),o:'<polyline class="o" points="52,4 52,58"/>'+GR(57),d:3},
+ stang:{h:S([32,17],[32,9]),t:S('32,22 32,40','32,14 32,32'),a1:S('32,22 27,14 22,6','32,14 24,16 22,6'),a2:S('32,22 37,14 42,6','32,14 40,16 42,6'),l1:S('32,40 29,49 28,58','32,32 29,41 28,50'),l2:S('32,40 35,49 36,58','32,32 35,41 36,50'),o:'<polyline class="o" points="10,6 54,6"/>',d:2},
+ nek:{...STAND,h:S([35,10],[29,10]),t:S('32,16 32,36'),o:GR(57),d:3},
+ schouder:{...STAND,a1:S('32,20 25,17 20,13','32,20 25,24 20,27'),a2:S('32,20 39,17 44,13','32,20 39,24 44,27'),o:GR(57),d:1.4},
+ kind:{h:S([51,44],[52,45]),t:S('16,40 24,33 34,32 46,40','16,41 24,35 34,34 46,41'),a1:S('46,42 60,47'),a2:S('46,43 59,47'),l1:S('16,40 16,47 32,47','16,41 16,47 32,47'),o:GR(48),d:3.2},
+ kuit:{h:S([32,8],[32,5]),t:S('32,13 32,33','32,10 32,30'),a1:S('32,18 26,30','32,15 26,27'),a2:S('32,18 38,30','32,15 38,27'),l1:S('32,33 30,42 29,50','32,30 30,40 30,48'),l2:S('32,33 34,42 35,50','32,30 34,40 34,48'),o:'<polyline class="o" points="18,50 46,50 46,57"/>',d:1.6},
+ gewicht:{...STAND,a1:S('32,20 25,28 24,36','32,20 26,28 24,21'),a2:S('32,20 39,28 40,36','32,20 38,28 40,21'),w1:S([24,37],[24,20]),w2:S([40,37],[40,20]),o:GR(57),d:1.8},
+ rennen:{h:S([33,9],[33,8]),t:S('32,14 31,33'),a1:S('32,18 40,24 45,19','32,18 25,25 21,32'),a2:S('32,18 24,24 20,30','32,18 40,25 44,20'),l1:S('31,33 40,40 37,52','31,33 29,45 28,56'),l2:S('31,33 28,45 27,56','31,33 39,41 36,52'),o:GR(57),d:.6}
 };
 const POSES=Object.keys(POSE);
-const fig=(p,f)=>`<svg viewBox="0 0 64 64" class="fig${f?' flip':''}" aria-hidden="true">${POSE[p]||POSE.staan}</svg>`;
+const PART={t:'pt',a1:'pa',a2:'pa',l1:'pl',l2:'pl'};
+const SP='calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1" repeatCount="indefinite"';
+// fig(pose, spiegel, beweeg): stilstaand toont stand B (meest herkenbaar), bewegend wisselt A ⇄ B
+function fig(p,f,anim){const P=POSE[p]||POSE.staan,d=P.d||2;let o=P.o||'';
+ const ani=(attr,a,b)=>anim&&a!==b?`<animate attributeName="${attr}" values="${a};${b};${a}" dur="${d}s" ${SP}/>`:'';
+ for(const k of['l2','a2','t','l1','a1']){const v=P[k];if(!v)continue;o+=`<polyline class="${PART[k]}" points="${anim?v[0]:v[1]}">${ani('points',v[0],v[1])}</polyline>`}
+ for(const k of['w1','w2']){const v=P[k];if(!v)continue;const[a,b]=v,s=anim?a:b;o+=`<circle class="pw" cx="${s[0]}" cy="${s[1]}" r="3">${ani('cx',a[0],b[0])}${ani('cy',a[1],b[1])}</circle>`}
+ const[ha,hb]=P.h,hs=anim?ha:hb;o+=`<circle class="ph" cx="${hs[0]}" cy="${hs[1]}" r="5">${ani('cx',ha[0],hb[0])}${ani('cy',ha[1],hb[1])}</circle>`;
+ return`<svg viewBox="0 0 64 64" class="fig${f?' flip':''}" aria-hidden="true">${o}</svg>`}
 const ICO={
  gear:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
  back:'<svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>',
@@ -499,7 +516,7 @@ function vHome(){
  app.innerHTML=`<header class="top"><h1>7 minutes</h1>${ACCT?`<button class="hdot" data-sync="${SYNC}" data-tab="set" title="${esc(SYNCT()[SYNC])}" aria-label="${T('Opslagstatus','Sync status','Estado')}"><span class="dot"></span></button>`:''}<button class="ib" data-a="import" aria-label="${T('Workout ontvangen','Receive workout','Receber treino')}">${ICO.share}</button></header>
  ${INBOX.length?`<div class="inbox"><h2 style="font-size:22px;margin:8px 0 2px">${T('Ontvangen','Received','Recebidos')}</h2><ul class="wl">${INBOX.map(x=>`<li><span class="av">${esc((x.from||'?')[0].toUpperCase())}</span><span style="flex:1;line-height:1.3"><b>${esc(x.payload&&x.payload.w?x.payload.w.name:'Workout')}</b><br><span class="small muted">${T('van','from','de')} ${esc(x.from)}</span></span><button class="btn" data-a="inview" data-id="${esc(x.id)}">${T('Bekijken','View','Ver')}</button></li>`).join('')}</ul></div>`:''}
  ${fv?`<div class="hero"><div><span class="kick">${uses?T(`Meest gebruikt · ${uses}×`,`Most used · ${uses}×`,`Mais usado · ${uses}×`):T('Jouw workout','Your workout','O teu treino')}</span><h2>${esc(fv.name)}</h2><p>${fv.items.length} ${T('oefeningen','exercises','exercícios')} · ${fmt(total(fv))}</p>
-  <div class="row"><button class="btn" data-a="start" data-id="${fv.id}">${PLAYF} ${T('Start','Start','Iniciar')}</button><button class="btn ghost" data-a="startshuf" data-id="${fv.id}">${SHUF} ${T('Start geshuffeld','Start shuffled','Iniciar aleatório')}</button></div></div>${fig('sprong')}</div>`:''}
+  <div class="row"><button class="btn" data-a="start" data-id="${fv.id}">${PLAYF} ${T('Start','Start','Iniciar')}</button><button class="btn ghost" data-a="startshuf" data-id="${fv.id}">${SHUF} ${T('Start geshuffeld','Start shuffled','Iniciar aleatório')}</button></div></div>${fig('sprong',0,true)}</div>`:''}
  <div class="pills"><button class="pill" data-a="quick">${ICO.bolt} ${T('Snel maken','Quick create','Criar rápido')}</button><button class="pill" data-a="random">${SHUF} ${T('Verras me','Surprise me','Surpreende-me')}</button></div>
  <div class="lh"><h2>${T('Workouts','Workouts','Treinos')}</h2></div>
  <ul class="wl wlist">${D.workouts.map(w=>`<li><button class="open" data-a="open" data-id="${w.id}"><b>${esc(w.name)}</b><span class="meta"><span class="cat c-${w.cat}">${CATS()[w.cat]}</span><span class="muted">${w.shuffle?T('geshuffeld','shuffled','aleatório')+' · ':''}${fmt(total(w))}</span></span></button>
@@ -675,7 +692,7 @@ function vLib(){
 }
 function exInfo(id){
  const e=ex(id),own=!!D.custom[id];
- const bg=sheet(e.n,`<div class="ex-big">${fig(e.pose,e.f)}</div><div class="row" style="margin-bottom:12px"><span class="cat c-${e.c}">${CATS()[e.c]}</span>${plekChip(e)}</div><ol class="steps">${e.t.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`,
+ const bg=sheet(e.n,`<div class="ex-big">${fig(e.pose,e.f,true)}</div><div class="row" style="margin-bottom:12px"><span class="cat c-${e.c}">${CATS()[e.c]}</span>${plekChip(e)}</div><ol class="steps">${e.t.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`,
   `${own?`<button class="btn warn" id="xdel">${T('Verwijderen','Delete','Apagar')}</button>`:''}<button class="btn sec" id="xed">${own?T('Bewerken','Edit','Editar'):T('Plek aanpassen','Change place','Mudar local')}</button>`);
  bg.querySelector('#xed').onclick=()=>{bg.remove();exForm(id)};
  const d=bg.querySelector('#xdel');if(d)d.onclick=async()=>{if(await ask(T(`"${e.n}" verwijderen? Hij verdwijnt ook uit je workouts.`,`Delete "${e.n}"? It is also removed from your workouts.`,`Apagar "${e.n}"? Também sai dos teus treinos.`),T('Verwijderen','Delete','Apagar'))){delete D.custom[id];D.workouts.forEach(w=>w.items=w.items.filter(i=>i.e!==id));save();bg.remove();render()}};
@@ -887,7 +904,7 @@ function jump(dir){const cur=R.ph[R.i];let target=cur.i+dir;
  R.i=R.ph.findIndex(p=>p.i===target);R.left=R.ph[R.i].s*1000;R.last=performance.now();enter()}
 function finish(){clearInterval(R.iv);wake(false);ding();say(T('Klaar, goed gedaan!','Done, well done!','Terminado, muito bem!'));
  const el=document.getElementById('player'),tot=Math.round((Date.now()-R.t0)/1000);
- el.innerHTML=`<div class="pt"><span></span><span></span><button class="ib" data-p="close" aria-label="${T('Sluiten','Close','Fechar')}">${ICO.x}</button></div><div class="done"><div style="width:180px;height:180px;color:var(--blue)">${fig('sprong')}</div><h2>${T('Klaar!','Done!','Feito!')}</h2><p class="muted" style="font-size:18px;margin:0">${R.list.length} ${T('oefeningen in','exercises in','exercícios em')} ${fmt(tot)}</p><div class="row" style="justify-content:center"><button class="btn" data-p="again">${R.w.shuffle||R.force?T('Nog een keer, nieuwe shuffle','Again, new shuffle','Outra vez, novo shuffle'):T('Nog een keer','Again','Outra vez')}</button><button class="btn sec" data-p="close">${T('Terug','Back','Voltar')}</button></div></div><div></div>`;R.done=true}
+ el.innerHTML=`<div class="pt"><span></span><span></span><button class="ib" data-p="close" aria-label="${T('Sluiten','Close','Fechar')}">${ICO.x}</button></div><div class="done"><div style="width:180px;height:180px">${fig('sprong',0,true)}</div><h2>${T('Klaar!','Done!','Feito!')}</h2><p class="muted" style="font-size:18px;margin:0">${R.list.length} ${T('oefeningen in','exercises in','exercícios em')} ${fmt(tot)}</p><div class="row" style="justify-content:center"><button class="btn" data-p="again">${R.w.shuffle||R.force?T('Nog een keer, nieuwe shuffle','Again, new shuffle','Outra vez, novo shuffle'):T('Nog een keer','Again','Outra vez')}</button><button class="btn sec" data-p="close">${T('Terug','Back','Voltar')}</button></div></div><div></div>`;R.done=true}
 function closeP(){if(!R)return;clearInterval(R.iv);wake(false);try{speechSynthesis.cancel()}catch(e){}document.getElementById('player')?.remove();document.body.style.overflow='';R=null;render()}
 function draw(full){const el=document.getElementById('player');if(!el||R.done)return;const p=R.ph[R.i],x=R.list[p.i],e=ex(x.e),sec=Math.max(0,Math.ceil(R.left/1000));
  const prevE=p.i>0?ex(R.list[p.i-1].e):null;
@@ -895,10 +912,11 @@ function draw(full){const el=document.getElementById('player');if(!el||R.done)re
   el.className=p.k==='prep'?'prep':'';
   const hint=p.k==='prep'?(R.i===0?T('Maak je klaar','Get ready','Prepara-te'):(e.p==='object'&&prevE?.p!=='object'?T(`Loop naar je ${e.obj||'object'}`,`Go to your ${e.obj||'object'}`,`Vai até à ${e.obj||'objeto'}`):(prevE?.p==='object'&&e.p!=='object'?T('Terug naar je plek','Back to your spot','Volta ao teu lugar'):T('Pauze','Break','Pausa')))):T('Bezig','Go!','Já!');
   el.innerHTML=`<div><div class="pt"><button class="ib" data-p="close" aria-label="Stop">${ICO.x}</button><div class="ctr"><div class="big num" id="pn">${sec}</div><div class="ph">${esc(hint)}</div></div><button class="ib" data-p="list" aria-label="${T('Alle oefeningen','All exercises','Todos os exercícios')}">${ICO.list}</button></div><div class="bar"><i id="pb"></i></div><div class="cnt"><b>${p.i+1} / ${R.list.length}</b><span id="prem"></span></div></div>
-  <div class="stage">${fig(e.pose,e.f)}<div class="expl" id="pe"><h2>${esc(e.n)}</h2><p>${plekChip(e).replace('chip','chip" style="color:#fff')}</p><ol class="steps">${e.t.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p style="opacity:.8;font-size:14px;margin-top:18px">${T('Algemene uitleg. Stop als iets pijn doet.','General instructions. Stop if anything hurts.','Instruções gerais. Para se algo doer.')}</p></div></div>
-  <div class="bt"><div class="nx">${p.k==='prep'?T('Hierna:','Next:','A seguir:'):''}</div><h2>${esc(e.n)}</h2>${e.p==='object'&&e.obj?`<span class="wh">${T('Nodig','Needed','Precisas')}: ${esc(e.obj)}</span>`:''}<button class="learn" data-p="learn">${T('Uitleg','How to','Como fazer')}</button>
+  <div class="stage">${fig(e.pose,e.f,true)}<div class="expl" id="pe"><h2>${esc(e.n)}</h2><p>${plekChip(e).replace('chip','chip" style="color:#fff')}</p><ol class="steps">${e.t.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p style="opacity:.8;font-size:14px;margin-top:18px">${T('Algemene uitleg. Stop als iets pijn doet.','General instructions. Stop if anything hurts.','Instruções gerais. Para se algo doer.')}</p></div></div>
+  <div class="bt"><div class="nx">${p.k==='prep'?T('Hierna:','Next:','A seguir:'):''}</div><h2>${esc(e.n)}</h2>${e.p==='object'&&e.obj?`<span class="wh">${T('Nodig','Needed','Precisas')}: ${esc(e.obj)}</span>`:''}<div class="row" style="justify-content:center;gap:8px"><button class="learn" data-p="learn">${T('Uitleg','How to','Como fazer')}</button>${R.i===0&&p.k==='prep'&&R.list.length>2?`<button class="learn shufb" data-p="reshuf">${ICO.shuf} ${T('Andere volgorde','Shuffle order','Baralhar')}</button>`:''}</div>
   <div class="ctl"><button data-p="prev" aria-label="${T('Vorige','Previous','Anterior')}">${ICO.prev}</button><button class="pp" data-p="pp" aria-label="${R.run?'Pause':'Play'}">${R.run?ICO.pause:ICO.play}</button><button data-p="next" aria-label="${T('Volgende','Next','Seguinte')}">${ICO.next}</button></div></div>`;
  }
+ if(full){const sv=el.querySelector('.stage svg');if(sv&&sv.pauseAnimations){if(p.k==='ex'&&R.run)sv.unpauseAnimations();else sv.pauseAnimations()}}
  const n=el.querySelector('#pn');if(n)n.textContent=sec;
  const done=R.ph.slice(0,R.i).reduce((a,q)=>a+q.s,0)+(p.s-R.left/1000),all=R.ph.reduce((a,q)=>a+q.s,0);
  const b=el.querySelector('#pb');if(b)b.style.width=Math.min(100,done/all*100)+'%';
@@ -916,6 +934,7 @@ document.addEventListener('click',async e=>{
   if(a==='again'){const w=R.w,f=R.force;closeP();start(w.id==='quick'&&D.set.quick?quickBuild(D.set.quick)||w:w,f);return}
   if(a==='pp'){audio();R.run=!R.run;R.last=performance.now();if(!R.run)try{speechSynthesis.cancel()}catch(e){}draw(true);return}
   if(a==='list')return playlist();
+  if(a==='reshuf'){const w={...R.w,count:R.w.shuffle?R.w.count:0};R.list=order(w,true);R.ph=phases(R.w,R.list);R.i=0;R.left=R.ph[0].s*1000;R.last=performance.now();R.force=true;enter();toast(T('Nieuwe volgorde','New order','Nova ordem'));return}
   if(a==='prev')return jump(-1);if(a==='next')return jump(1);
   if(a==='learn'){const x=document.getElementById('pe');x.classList.toggle('on');pb.textContent=x.classList.contains('on')?T('Sluit uitleg','Close','Fechar'):T('Uitleg','How to','Como fazer');return}
  }
