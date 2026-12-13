@@ -114,6 +114,22 @@ label.f{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
 .hero p{margin:4px 0 12px;opacity:.9;font-size:15px}
 .hero .fig{width:96px;height:96px;color:#fff}
 .hero .btn{background:#fff;color:var(--band)}
+.hero .btn.ghost{background:#ffffff26;color:#fff}
+.hero .btn svg{width:20px;height:20px}
+.hero .btn.ghost svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.hero{grid-template-columns:minmax(0,1fr);position:relative;padding:18px 18px 16px}
+.hero>.fig{position:absolute;right:14px;top:10px;width:64px!important;height:64px!important;opacity:.9}
+.hero h2{padding-right:64px}
+.hero .btn{min-height:44px;padding:0 16px}
+.hero .kick{font-size:14px;font-weight:600;opacity:.85}
+.hero p{margin:4px 0 14px}
+.lh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 2px}
+.lh h2{font-size:24px}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:99px;background:var(--card);color:var(--blue);font-weight:700;font-size:14px}
+.pill svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.wlist li{gap:0}
+.wlist .ib{width:42px;height:44px;flex:none}
+.wlist .more{color:var(--mut)}
 </style>
 
 <style>
@@ -234,6 +250,7 @@ const ICO={
  pause:'<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',
  prev:'<svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>',
  next:'<svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>',
+ dots:'<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="19" r="1.6" fill="currentColor"/></svg>',
  shuf:'<svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>'
 };
 
@@ -358,7 +375,7 @@ const total=(w,list)=>phases(w,list||order(w)).reduce((a,p)=>a+p.s,0);
 const app=document.getElementById('app');
 let V={tab:'home'};
 function go(v){V=v;render();window.scrollTo(0,0)}
-function toast(t){if(!t)return;const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2400)}
+function toast(t){if(!t)return;document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2400)}
 function ask(msg,ok,cancel){ok=ok||'OK';cancel=cancel||T('Annuleren','Cancel','Cancelar');return new Promise(r=>{const bg=document.createElement('div');bg.className='sheet-bg';bg.style.alignItems='center';bg.innerHTML=`<div class="dlg" role="dialog"><p></p><div class="row" style="justify-content:flex-end"><button class="btn sec" data-r="0"></button><button class="btn" data-r="1"></button></div></div>`;bg.querySelector('p').textContent=msg;bg.querySelector('[data-r="0"]').textContent=cancel;bg.querySelector('[data-r="1"]').textContent=ok;bg.onclick=e=>{const b=e.target.closest('[data-r]');if(b||e.target===bg){bg.remove();r(b?.dataset.r==='1')}};document.body.append(bg)})}
 function sheet(title,body,foot){const bg=document.createElement('div');bg.className='sheet-bg';bg.innerHTML=`<div class="sheet" role="dialog"><div class="hd"><h2></h2><button class="ib" data-close aria-label="${T('Sluiten','Close','Fechar')}">${ICO.x}</button></div><div class="bd">${body}</div>${foot?`<div class="ft">${foot}</div>`:''}</div>`;bg.querySelector('h2').textContent=title;bg.addEventListener('click',e=>{if(e.target===bg||e.target.closest('[data-close]'))bg.remove()});document.body.append(bg);return bg}
 const tabsEl=document.getElementById('tabs');
@@ -450,13 +467,34 @@ function render(){if(needWelcome())V={view:'welcome'};else if(V.view==='welcome'
  renderTabs();({welcome:vWelcome,home:vHome,detail:vDetail,edit:vEdit,lib:vLib,set:vSet})[V.view||V.tab]()}
 
 /* ---------- workouts ---------- */
+const favorite=()=>{const u=D.use||{};let best=null,bn=-1,bt=-1;
+ for(const w of D.workouts){const x=u[w.id]||{n:0,t:0};if(x.n>bn||(x.n===bn&&x.t>bt)){best=w;bn=x.n;bt=x.t}}
+ return bn>0?best:(D.workouts.find(w=>w.shuffle)||D.workouts[0])};
 function vHome(){
- const hs=D.workouts.find(w=>w.shuffle);
+ const fv=favorite(),uses=fv&&D.use&&D.use[fv.id]?D.use[fv.id].n:0;
+ const PLAYF=ICO.play.replace('<svg','<svg style="fill:currentColor;stroke:none"'),SHUF=ICO.shuf;
  app.innerHTML=`<header class="top"><h1>7 minutes</h1>${ACCT?`<button class="hdot" data-sync="${SYNC}" data-tab="set" title="${esc(SYNCT()[SYNC])}" aria-label="${T('Opslagstatus','Sync status','Estado')}"><span class="dot"></span></button>`:''}<button class="ib" data-a="import" aria-label="${T('Workout ontvangen','Receive workout','Receber treino')}">${ICO.share}</button></header>
  ${INBOX.length?`<div class="inbox"><h2 style="font-size:22px;margin:8px 0 2px">${T('Ontvangen','Received','Recebidos')}</h2><ul class="wl">${INBOX.map(x=>`<li><span class="av">${esc((x.from||'?')[0].toUpperCase())}</span><span style="flex:1;line-height:1.3"><b>${esc(x.payload&&x.payload.w?x.payload.w.name:'Workout')}</b><br><span class="small muted">${T('van','from','de')} ${esc(x.from)}</span></span><button class="btn" data-a="inview" data-id="${esc(x.id)}">${T('Bekijken','View','Ver')}</button></li>`).join('')}</ul></div>`:''}
- ${hs?`<div class="hero"><div><h2>${esc(hs.name)}</h2><p>${T('Elke dag een andere volgorde.','A different order every day.','Uma ordem diferente todos os dias.')} ${hs.count||hs.items.length} ${T('oefeningen, ongeveer','exercises, about','exercícios, cerca de')} ${fmt(total(hs))}.</p><button class="btn" data-a="start" data-id="${hs.id}">${ICO.play} ${T('Shuffle en starten','Shuffle and start','Shuffle e começar')}</button></div>${fig('sprong')}</div>`:''}
- <ul class="wl">${D.workouts.map(w=>`<li><button class="open" data-a="open" data-id="${w.id}"><b>${esc(w.name)}</b><span class="meta"><span class="cat c-${w.cat}">${CATS()[w.cat]}</span><span class="muted">${w.shuffle?T('geshuffeld','shuffled','aleatório')+' · ':''}${fmt(total(w))}</span></span></button><button class="ib" data-a="start" data-id="${w.id}" aria-label="Start">${ICO.play.replace('<svg','<svg style="fill:currentColor;stroke:none"')}</button></li>`).join('')}</ul>
+ ${fv?`<div class="hero"><div><span class="kick">${uses?T(`Meest gebruikt · ${uses}×`,`Most used · ${uses}×`,`Mais usado · ${uses}×`):T('Jouw workout','Your workout','O teu treino')}</span><h2>${esc(fv.name)}</h2><p>${fv.items.length} ${T('oefeningen','exercises','exercícios')} · ${fmt(total(fv))}</p>
+  <div class="row"><button class="btn" data-a="start" data-id="${fv.id}">${PLAYF} ${T('Start','Start','Iniciar')}</button><button class="btn ghost" data-a="startshuf" data-id="${fv.id}">${SHUF} ${T('Start geshuffeld','Start shuffled','Iniciar aleatório')}</button></div></div>${fig('sprong')}</div>`:''}
+ <div class="lh"><h2>${T('Workouts','Workouts','Treinos')}</h2><button class="pill" data-a="random">${SHUF} ${T('Verras me','Surprise me','Surpreende-me')}</button></div>
+ <ul class="wl wlist">${D.workouts.map(w=>`<li><button class="open" data-a="open" data-id="${w.id}"><b>${esc(w.name)}</b><span class="meta"><span class="cat c-${w.cat}">${CATS()[w.cat]}</span><span class="muted">${w.shuffle?T('geshuffeld','shuffled','aleatório')+' · ':''}${fmt(total(w))}</span></span></button>
+  <button class="ib" data-a="start" data-id="${w.id}" aria-label="${T('Start','Start','Iniciar')} ${esc(w.name)}">${PLAYF}</button>
+  <button class="ib" data-a="startshuf" data-id="${w.id}" aria-label="${T('Start geshuffeld','Start shuffled','Iniciar aleatório')} ${esc(w.name)}">${SHUF}</button>
+  <button class="ib more" data-a="more" data-id="${w.id}" aria-label="${T('Meer','More','Mais')}">${ICO.dots}</button></li>`).join('')}</ul>
  <button class="fab" data-a="new" aria-label="${T('Nieuwe workout','New workout','Novo treino')}">${ICO.plus}</button>`;
+}
+function moreMenu(w){
+ const bg=sheet(w.name,`<div class="opts">
+  <button class="opt" data-m="share"><b>${T('Delen','Share','Partilhar')}</b><span class="small muted">${T('Met een gebruiker, link, bestand of code','With a user, link, file or code','Com utilizador, ligação, ficheiro ou código')}</span></button>
+  <button class="opt" data-m="edit"><b>${T('Bewerken','Edit','Editar')}</b><span class="small muted">${T('Oefeningen, volgorde en tijden','Exercises, order and timing','Exercícios, ordem e tempos')}</span></button>
+  <button class="opt" data-m="dup"><b>${T('Kopie maken','Duplicate','Duplicar')}</b><span class="small muted">${T('Als basis voor een nieuwe workout','As a base for a new workout','Como base para um novo treino')}</span></button>
+  <button class="opt" data-m="del"><b class="c-cardio">${T('Verwijderen','Delete','Apagar')}</b></button></div>`);
+ bg.querySelector('.opts').onclick=async e=>{const b=e.target.closest('[data-m]');if(!b)return;bg.remove();const m=b.dataset.m;
+  if(m==='share')shareW(w);
+  if(m==='edit'){draft=structuredClone(w);dirty=false;go({tab:'home',view:'edit',id:w.id})}
+  if(m==='dup'){const c={...structuredClone(w),id:uid(),name:w.name+' '+T('(kopie)','(copy)','(cópia)')};D.workouts.splice(D.workouts.indexOf(w)+1,0,c);save();render();toast(T('Kopie gemaakt','Duplicated','Duplicado'))}
+  if(m==='del'&&await ask(T(`"${w.name}" verwijderen?`,`Delete "${w.name}"?`,`Apagar "${w.name}"?`),T('Verwijderen','Delete','Apagar'))){D.workouts=D.workouts.filter(x=>x.id!==w.id);save();render()}};
 }
 function vDetail(){
  const w=D.workouts.find(x=>x.id===V.id);if(!w)return go({tab:'home'});
@@ -713,6 +751,7 @@ async function wake(on){try{if(on&&D.set.wake&&navigator.wakeLock)R.wl=await nav
 function start(w,force){
  audio();
  const list=order(w,force===true),ph=phases(w,list);if(!ph.length)return toast(T('Deze workout heeft nog geen oefeningen','This workout has no exercises yet','Este treino ainda não tem exercícios'));
+ if(D.workouts.some(x=>x.id===w.id)){D.use=D.use||{};const u=D.use[w.id]||{n:0,t:0};D.use[w.id]={n:u.n+1,t:Date.now()};save()}
  R={w,list,ph,i:0,left:ph[0].s*1000,run:true,last:performance.now(),sec:-1,t0:Date.now(),force};
  const el=document.createElement('div');el.id='player';document.body.append(el);document.body.style.overflow='hidden';
  wake(true);enter();R.iv=setInterval(loop,100);
@@ -783,6 +822,8 @@ document.addEventListener('click',async e=>{
   case'rm':draft.items.splice(+b.dataset.i,1);dirty=true;vEdit();break;
   case'pick':picker(ids=>{draft.items.push(...ids.map(e=>({e,s:null})));dirty=true;vEdit()});break;
   case'share':shareW(w);break;
+  case'more':moreMenu(w);break;
+  case'random':{const ok=D.workouts.filter(x=>x.items.length);if(!ok.length)break;const r=ok[Math.floor(Math.random()*ok.length)];toast(T(`Verrassing: ${r.name}`,`Surprise: ${r.name}`,`Surpresa: ${r.name}`));start(r,true);break}
   case'import':importSheet();break;
   case'backup':codeSheet(T('Back-upcode','Backup code','Código de cópia'),T('Bewaar deze code ergens veilig of plak hem op een ander toestel.','Keep this code somewhere safe or paste it on another device.','Guarda este código num lugar seguro ou cola-o noutro dispositivo.'),enc({workouts:D.workouts,custom:D.custom,over:D.over,set:D.set}));break;
   case'reset':if(await ask(T('Workouts terugzetten naar de standaard? Je eigen workouts en oefeningen verdwijnen.','Reset workouts to default? Your own workouts and exercises will be removed.','Repor treinos padrão? Os teus treinos e exercícios serão apagados.'),T('Terugzetten','Reset','Repor'))){D=fresh();save();go({tab:'home'})}break;
