@@ -157,6 +157,10 @@ label.f{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
 .ed .it .nm{flex:1;line-height:1.25}
 .ed .it input{width:64px;text-align:center;padding:6px}
 .ed .it .ib{width:40px;height:40px}
+.ed .it{transition:transform .15s;background:var(--bg)}
+.ed .it.dragging{transition:none;position:relative;z-index:5;box-shadow:0 8px 24px #0003;border-radius:14px}
+.drag{touch-action:none;cursor:grab;position:relative}
+.drag .grip{position:absolute;right:3px;bottom:3px;width:12px;height:12px;background:radial-gradient(circle,var(--mut) 1.2px,transparent 1.6px) 0 0/4px 4px;opacity:.8}
 .tl{display:flex;align-items:center;justify-content:space-between;gap:12px}
 </style>
 
@@ -534,11 +538,11 @@ function vEdit(){
  </section>
  <section><div class="tl"><h2>${T('Oefeningen','Exercises','Exercícios')} <span class="muted" style="font-size:20px">${w.items.length}</span></h2><button class="btn sec" data-a="pick">${ICO.plus.replace('<svg','<svg style="fill:none;stroke:currentColor;stroke-width:2.5"')} ${T('Toevoegen','Add','Adicionar')}</button></div>
  ${w.items.length?'':`<p class="muted">${T('Voeg minimaal één oefening toe.','Add at least one exercise.','Adiciona pelo menos um exercício.')}</p>`}
- <div>${w.items.map((x,i)=>{const e=ex(x.e);return`<div class="it"><span class="thumb">${fig(e.pose,e.f)}</span><span class="nm"><b>${esc(e.n)}</b><br>${plekChip(e)}</span>
+ <div id="items">${w.items.map((x,i)=>{const e=ex(x.e);return`<div class="it"><span class="thumb drag" title="${T('Slepen om te verplaatsen','Drag to move','Arrasta para mover')}">${fig(e.pose,e.f)}<i class="grip"></i></span><span class="nm"><b>${esc(e.n)}</b><br>${plekChip(e)}</span>
  <input type="number" inputmode="numeric" min="3" max="600" data-sec="${i}" value="${x.s??''}" placeholder="${w.dur}" aria-label="${T('Seconden','Seconds','Segundos')}"><span class="small muted">s</span>
  <span style="display:grid"><button class="ib" data-a="mv" data-i="${i}" data-d="-1" aria-label="${T('Omhoog','Up','Subir')}">${ICO.up}</button><button class="ib" data-a="mv" data-i="${i}" data-d="1" aria-label="${T('Omlaag','Down','Descer')}">${ICO.down}</button></span>
  <button class="ib" data-a="rm" data-i="${i}" aria-label="${T('Verwijderen','Remove','Remover')}" style="color:var(--cardio)">${ICO.del}</button></div>`}).join('')}</div>
- <p class="small muted">${T('Een leeg tijdvak volgt de standaardduur. Vul seconden in om één oefening langer of korter te maken.','An empty time uses the default length. Enter seconds to make one exercise longer or shorter.','Um tempo vazio usa a duração padrão. Escreve segundos para alterar um exercício.')}</p>
+ <p class="small muted">${T('Sleep een oefening aan de tekening om hem te verplaatsen.','Drag an exercise by its drawing to move it.','Arrasta um exercício pelo desenho para o mover.')} ${T('Een leeg tijdvak volgt de standaardduur. Vul seconden in om één oefening langer of korter te maken.','An empty time uses the default length. Enter seconds to make one exercise longer or shorter.','Um tempo vazio usa a duração padrão. Escreve segundos para alterar um exercício.')}</p>
  </section>
  ${V.isNew?'':`<section><button class="btn warn" data-a="delw">${T('Workout verwijderen','Delete workout','Apagar treino')}</button></section>`}
  </div>`;
@@ -546,6 +550,22 @@ function vEdit(){
  document.getElementById('w-name').oninput=e=>{w.name=e.target.value;dirty=true};
  on('w-cat',v=>w.cat=v);on('w-dur',v=>w.dur=+v);on('w-pm',v=>w.pmode=v);on('w-pause',v=>w.pause=+v);on('w-count',v=>w.count=+v);
  app.querySelectorAll('[data-sec]').forEach(el=>el.onchange=()=>{const v=parseInt(el.value);w.items[+el.dataset.sec].s=v>0?v:null;dirty=true});
+ const list=document.getElementById('items');
+ list.addEventListener('pointerdown',e=>{const h=e.target.closest('.drag');if(!h)return;e.preventDefault();
+  const row=h.closest('.it'),rows=[...list.children],from=rows.indexOf(row),hgt=row.getBoundingClientRect().height;
+  const mids=rows.map(r=>{const b=r.getBoundingClientRect();return b.top+scrollY+b.height/2});
+  const y0=e.pageY,c0=mids[from];let to=from,lastY=e.clientY,timer=null;
+  row.classList.add('dragging');try{h.setPointerCapture(e.pointerId)}catch(err){}
+  const place=py=>{const dy=py-y0,cy=c0+dy;row.style.transform=`translateY(${dy}px)`;to=from;
+   for(let k=0;k<from;k++)if(cy<mids[k]){to=k;break}
+   if(to===from)for(let k=rows.length-1;k>from;k--)if(cy>mids[k]){to=k;break}
+   rows.forEach((r,k)=>{if(r===row)return;const sft=from<to&&k>from&&k<=to?-hgt:to<from&&k>=to&&k<from?hgt:0;r.style.transform=sft?`translateY(${sft}px)`:''})};
+  const scroll=()=>{const v=lastY<90?-10:lastY>innerHeight-140?10:0;if(v){window.scrollBy(0,v);place(lastY+scrollY)}};
+  const move=ev=>{lastY=ev.clientY;place(ev.pageY)};
+  timer=setInterval(scroll,30);
+  const up=()=>{clearInterval(timer);h.removeEventListener('pointermove',move);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);
+   if(to!==from){const[m]=w.items.splice(from,1);w.items.splice(to,0,m);dirty=true}vEdit()};
+  h.addEventListener('pointermove',move);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up)});
 }
 const FILTERS=extra=>[['all',T('Alles','All','Todos')],...Object.entries(CATS()),...Object.entries(PLEK()).map(([k,n])=>['p:'+k,n]),...(extra?[['eigen',T('Eigen','Mine','Meus')]]:[])];
 function picker(onAdd){
