@@ -271,6 +271,7 @@ const ICO={
  pause:'<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',
  prev:'<svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>',
  next:'<svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>',
+ swap:'<svg viewBox="0 0 24 24"><path d="M4 9h13l-4-4M20 15H7l4 4"/></svg>',
  bolt:'<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
  dots:'<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="19" r="1.6" fill="currentColor"/></svg>',
  shuf:'<svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>'
@@ -507,12 +508,25 @@ function vHome(){
   <button class="ib more" data-a="more" data-id="${w.id}" aria-label="${T('Meer','More','Mais')}">${ICO.dots}</button></li>`).join('')}</ul>
  <button class="fab" data-a="new" aria-label="${T('Nieuwe workout','New workout','Novo treino')}">${ICO.plus}</button>`;
 }
-function quickBuild(q){
+function quickUnits(q){
  const pool=allEx().filter(e=>q.groups.includes(e.c)&&(q.obj||e.p!=='object'));
- if(!pool.length)return null;
  const ids=new Set(pool.map(e=>e.id)),units=[],seen=new Set();
  for(const e of pool){if(seen.has(e.id))continue;seen.add(e.id);const m=e.id.match(/^(.*)(L|R)$/);const u=[{e:e.id,s:null}];
   if(m&&BASE[e.id]){const mate=m[1]+(m[2]==='L'?'R':'L');if(ids.has(mate)&&!seen.has(mate)){seen.add(mate);u.push({e:mate,s:null})}}units.push(u)}
+ return units}
+function quickReplace(q,w,i){
+ const gone=w.items[i].e,m=gone.match(/^(.*)(L|R)$/);let n=1;
+ if(m&&BASE[gone]){const mate=m[1]+(m[2]==='L'?'R':'L');if(w.items[i+1]&&w.items[i+1].e===mate)n=2;else if(w.items[i-1]&&w.items[i-1].e===mate){i--;n=2}}
+ w.items.splice(i,n);
+ const used=new Set(w.items.map(x=>x.e)),units=quickUnits(q).filter(u=>u[0].e!==gone&&!u.some(x=>x.e===gone));
+ let opts=units.filter(u=>!u.some(x=>used.has(x.e)));if(!opts.length)opts=units;
+ const same=opts.filter(u=>u.length===n);if(same.length)opts=same;
+ if(!opts.length)return;
+ const u=opts[Math.floor(Math.random()*opts.length)];
+ w.items.splice(i,0,...u.map(x=>({...x})))}
+function quickBuild(q){
+ const units=quickUnits(q);
+ if(!units.length)return null;
  const w={id:'quick',name:`${T('Snel','Quick','Rápido')} ${q.min} min`,cat:q.groups[0],dur:q.dur,pmode:'slim',pause:10,shuffle:false,count:0,group:false,items:[]};
  const goal=q.min*60;let bag=[],guard=0;
  while(guard++<400){if(!bag.length){bag=units.slice();for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}}
@@ -538,12 +552,12 @@ function quickSheet(){
  const drawList=()=>{const w=cur,box=bg.querySelector('#qlist');
   bg.querySelector('#qgo').disabled=bg.querySelector('#qsave').disabled=!(w&&w.items.length);
   if(!w){box.innerHTML=`<p class="note">${T('Kies minstens één soort oefening.','Choose at least one kind of exercise.','Escolhe pelo menos um tipo de exercício.')}</p>`;return}
-  box.innerHTML=`<p class="small muted" style="margin:6px 0">${w.items.length} ${T('oefeningen','exercises','exercícios')} · ${fmt(total(w))} · ${T('sleep aan de tekening om te verplaatsen','drag by the drawing to move','arrasta pelo desenho para mover')}</p>
-  <div class="ed"><div id="qitems">${w.items.map((x,i)=>{const e=ex(x.e);return`<div class="it"><span class="thumb drag">${fig(e.pose,e.f)}<i class="grip"></i></span><span class="nm"><b>${esc(e.n)}</b><br>${plekChip(e)}</span><input type="number" inputmode="numeric" min="3" max="600" data-qs="${i}" value="${x.s??''}" placeholder="${w.dur}" aria-label="${T('Seconden','Seconds','Segundos')}"><span class="small muted">s</span><button class="ib" data-qrm="${i}" aria-label="${T('Verwijderen','Remove','Remover')}" style="color:var(--cardio)">${ICO.del}</button></div>`}).join('')}</div></div>
+  box.innerHTML=`<p class="small muted" style="margin:6px 0">${w.items.length} ${T('oefeningen','exercises','exercícios')} · ${fmt(total(w))} · ${T('sleep aan de tekening om te verplaatsen, ⇄ vervangt door een andere','drag by the drawing to move, ⇄ swaps for another','arrasta pelo desenho para mover, ⇄ troca por outro')}</p>
+  <div class="ed"><div id="qitems">${w.items.map((x,i)=>{const e=ex(x.e);return`<div class="it"><span class="thumb drag">${fig(e.pose,e.f)}<i class="grip"></i></span><span class="nm"><b>${esc(e.n)}</b><br>${plekChip(e)}</span><input type="number" inputmode="numeric" min="3" max="600" data-qs="${i}" value="${x.s??''}" placeholder="${w.dur}" aria-label="${T('Seconden','Seconds','Segundos')}"><span class="small muted">s</span><button class="ib" data-qrm="${i}" aria-label="${T('Vervangen door een andere','Replace with another','Substituir por outro')}" title="${T('Vervangen door een andere','Replace with another','Substituir por outro')}" style="color:var(--blue)">${ICO.swap}</button></div>`}).join('')}</div></div>
   <button class="btn sec" id="qadd" style="margin-top:10px">${ICO.plus.replace('<svg','<svg style="fill:none;stroke:currentColor;stroke-width:2.5"')} ${T('Oefening toevoegen','Add exercise','Adicionar exercício')}</button>`;
   sortable(box.querySelector('#qitems'),'.it',null,(f,t)=>{const[m]=w.items.splice(f,1);w.items.splice(t,0,m);drawList()});
   box.querySelectorAll('[data-qs]').forEach(el=>el.onchange=()=>{const v=parseInt(el.value);w.items[+el.dataset.qs].s=v>0?v:null;drawList()});
-  box.querySelectorAll('[data-qrm]').forEach(el=>el.onclick=()=>{w.items.splice(+el.dataset.qrm,1);drawList()});
+  box.querySelectorAll('[data-qrm]').forEach(el=>el.onclick=()=>{quickReplace(q,w,+el.dataset.qrm);drawList()});
   box.querySelector('#qadd').onclick=()=>picker(ids=>{w.items.push(...ids.map(e=>({e,s:null})));drawList()})};
  bg.querySelector('#qs').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,v=b.dataset.v;
   if(k==='groups')q.groups=q.groups.includes(v)?q.groups.filter(x=>x!==v):[...q.groups,v];else if(k==='obj')q.obj=!q.obj;else q[k]=+v;
