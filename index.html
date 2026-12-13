@@ -542,7 +542,7 @@ function vHome(){
  ${INBOX.length?`<div class="inbox"><h2 style="font-size:22px;margin:8px 0 2px">${T('Ontvangen','Received','Recebidos')}</h2><ul class="wl">${INBOX.map(x=>`<li><span class="av">${esc((x.from||'?')[0].toUpperCase())}</span><span style="flex:1;line-height:1.3"><b>${esc(x.payload&&x.payload.w?x.payload.w.name:'Workout')}</b><br><span class="small muted">${T('van','from','de')} ${esc(x.from)}</span></span><button class="btn" data-a="inview" data-id="${esc(x.id)}">${T('Bekijken','View','Ver')}</button></li>`).join('')}</ul></div>`:''}
  ${fv?`<div class="hero"><div><span class="kick">${uses?T(`Meest gebruikt · ${uses}×`,`Most used · ${uses}×`,`Mais usado · ${uses}×`):T('Jouw workout','Your workout','O teu treino')}</span><h2>${esc(fv.name)}</h2><p>${fv.items.length} ${T('oefeningen','exercises','exercícios')} · ${fmt(total(fv))}</p>
   <div class="row"><button class="btn" data-a="start" data-id="${fv.id}">${PLAYF} ${T('Start','Start','Iniciar')}</button><button class="btn ghost" data-a="startshuf" data-id="${fv.id}">${SHUF} ${T('Start geshuffeld','Start shuffled','Iniciar aleatório')}</button></div></div>${fig('sprong',0,true)}</div>`:''}
- <div class="pills"><button class="pill" data-a="quick">${ICO.bolt} ${T('Snel maken','Quick create','Criar rápido')}</button><button class="pill" data-a="random">${SHUF} ${T('Verras me','Surprise me','Surpreende-me')}</button></div>
+ <div class="pills"><button class="pill" data-a="quick">${ICO.bolt} ${T('Snelle start','Quick start','Início rápido')}</button><button class="pill" data-a="random">${SHUF} ${T('Verras me','Surprise me','Surpreende-me')}</button></div>
  <div class="lh"><h2>${T('Workouts','Workouts','Treinos')}</h2></div>
  <ul class="wl wlist">${D.workouts.map(w=>`<li><button class="open" data-a="open" data-id="${w.id}"><b>${esc(w.name)}</b><span class="meta"><span class="cat c-${w.cat}">${CATS()[w.cat]}</span><span class="muted">${w.shuffle?T('geshuffeld','shuffled','aleatório')+' · ':''}${fmt(total(w))}</span></span></button>
   <button class="ib" data-a="start" data-id="${w.id}" aria-label="${T('Start','Start','Iniciar')} ${esc(w.name)}">${PLAYF}</button>
@@ -579,7 +579,7 @@ function quickBuild(q){
  return w}
 function quickSheet(){
  const q=Object.assign({min:10,groups:['kracht','cardio'],dur:30,obj:true},D.set.quick||{});
- const bg=sheet(T('Snel een workout','Quick workout','Treino rápido'),`<div id="qs"></div>`,`<button class="btn sec" id="qsave">${T('Opslaan','Save','Guardar')}</button><button class="btn" id="qgo">${ICO.play} ${T('Start','Start','Iniciar')}</button>`);
+ const bg=sheet(T('Snelle start','Quick start','Início rápido'),`<div id="qs"></div>`,`<button class="btn sec" id="qsave">${T('Opslaan','Save','Guardar')}</button><button class="btn" id="qgo">${ICO.play} ${T('Start','Start','Iniciar')}</button>`);
  const chip=(k,v,on,lbl)=>`<button class="qc${on?' on':''}" data-k="${k}" data-v="${v}">${lbl}</button>`;
  let cur=null;
  const draw=()=>{const cats=Object.entries(CATS()).filter(([k])=>k!=='andere'||allEx().some(e=>e.c==='andere'));

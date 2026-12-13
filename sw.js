@@ -1,6 +1,6 @@
 // 7 minutes: maakt de app offline bruikbaar.
 // Verhoog VERSIE bij elke nieuwe upload, dan haalt iedereen de nieuwe versie op.
-const VERSIE = '7min-15';
+const VERSIE = '7min-16';
 const BESTANDEN = ['./', './index.html', './config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
