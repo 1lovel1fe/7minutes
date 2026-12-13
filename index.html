@@ -471,7 +471,7 @@ async function signIn(mode){
 const openPending=()=>{if(window.PENDING){const h=window.PENDING;window.PENDING=null;handleShared(h)}};
 const needWelcome=()=>CLOUD?!ACCT:(()=>{try{return!localStorage.getItem('7min.lang')}catch(e){return false}})();
 
-function render(){if(needWelcome())V={view:'welcome'};else if(V.view==='welcome')V={tab:'home'};
+function render(){guard();if(needWelcome())V={view:'welcome'};else if(V.view==='welcome')V={tab:'home'};
  renderTabs();({welcome:vWelcome,home:vHome,detail:vDetail,edit:vEdit,lib:vLib,set:vSet})[V.view||V.tab]()}
 
 /* ---------- workouts ---------- */
@@ -863,6 +863,22 @@ document.addEventListener('keydown',e=>{if(!R||R.done)return;if(e.key===' '){e.p
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(R&&!R.done)wake(true);else if(ACCT)pull()});
 window.addEventListener('online',()=>{if(ACCT)pull()});
 window.addEventListener('offline',()=>{if(ACCT){SYNC='offline';syncBadge()}});
+/* ---------- terugknop van de telefoon ---------- */
+let guarded=false;
+const deep=()=>!!(document.querySelector('.sheet-bg')||R||(V.view&&V.view!=='welcome')||(V.tab&&V.tab!=='home'&&!V.view));
+function guard(){setTimeout(()=>{if(deep()&&!guarded){try{history.pushState({g:1},'');guarded=true}catch(e){}}},0)}
+new MutationObserver(guard).observe(document.body,{childList:true});
+window.addEventListener('popstate',async()=>{guarded=false;
+ const sh=[...document.querySelectorAll('.sheet-bg')].pop();
+ if(sh){sh.remove()}
+ else if(R){const pe=document.getElementById('pe');
+  if(pe&&pe.classList.contains('on')){pe.classList.remove('on');const l=document.querySelector('[data-p=learn]');if(l)l.textContent=T('Uitleg','How to','Como fazer')}
+  else if(R.done)closeP();
+  else if(await ask(T('Workout stoppen?','Stop workout?','Parar treino?'),T('Stoppen','Stop','Parar'),T('Doorgaan','Continue','Continuar')))closeP()}
+ else if(V.view==='edit'){if(!dirty||await ask(T('Wijzigingen verwerpen?','Discard changes?','Descartar alterações?'),T('Verwerpen','Discard','Descartar')))go(V.isNew?{tab:'home'}:{tab:'home',view:'detail',id:V.id})}
+ else if(V.view==='detail')go({tab:'home'});
+ else if(V.tab&&V.tab!=='home')go({tab:'home'});
+ guard()});
 render();
 if(ACCT)pull();
 if(/[?&]w=|#w=/.test(location.href)){const h=location.href;try{history.replaceState(null,'',location.pathname)}catch(e){}if(needWelcome())window.PENDING=h;else handleShared(h)}
