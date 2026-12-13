@@ -95,6 +95,12 @@ label.f{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
 .seg button{min-height:44px;border-radius:99px;font-weight:700;color:var(--mut)}
 .seg button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 4px #0002}
 .wf{display:grid;gap:12px;text-align:start}
+.pl{list-style:none;margin:0;padding:0}
+.pl li{display:flex;gap:10px;align-items:center;padding:8px 6px;border-radius:12px;cursor:pointer}
+.pl li.done{opacity:.45}
+.pl li.now{background:var(--card);outline:2px solid var(--blue)}
+.pl .pn{width:26px;text-align:end;font-weight:700;color:var(--mut);flex:none}
+.pl .nm{flex:1;display:grid;line-height:1.25}
 .linkbtn{color:var(--blue);font-weight:600;min-height:44px;text-decoration:underline}
 .btn.big{min-height:54px;font-size:18px;width:100%}
 .btn:disabled{opacity:.6}
@@ -185,6 +191,8 @@ ol.steps{margin:0;padding-left:22px;display:grid;gap:6px}
 #player .big{font-size:clamp(84px,24vw,150px);font-weight:800;color:var(--blue);line-height:.9;font-variant-numeric:tabular-nums}
 #player .ph{font-size:16px;font-weight:600;color:var(--mut);min-height:24px}
 #player .bar{height:6px;background:var(--line);margin:10px 16px 0;border-radius:9px;overflow:hidden}
+#player .cnt{display:flex;justify-content:space-between;padding:6px 18px 0;font-size:15px;color:var(--mut);font-variant-numeric:tabular-nums}
+#player .cnt b{color:var(--ink)}
 #player .bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
 #player .stage{position:relative;display:grid;place-items:center;padding:8px}
 #player .stage svg{width:min(70vw,46vh);height:min(70vw,46vh);color:var(--ink);transition:opacity .3s}
@@ -501,9 +509,9 @@ function vDetail(){
  app.innerHTML=`<header class="top"><button class="ib" data-a="home" aria-label="${T('Terug','Back','Voltar')}">${ICO.back}</button><span style="flex:1"></span>
  <button class="ib" data-a="share" data-id="${w.id}" aria-label="${T('Delen','Share','Partilhar')}">${ICO.share}</button><button class="ib" data-a="edit" data-id="${w.id}" aria-label="${T('Bewerken','Edit','Editar')}">${ICO.edit}</button></header>
  <div class="det"><h2>${esc(w.name)}</h2><div class="sub"><span class="cat c-${w.cat}">${CATS()[w.cat]}</span><span class="muted">${fmt(total(w))}</span>${w.pmode==='slim'?`<span class="chip muted">${T('slimme pauzes','smart breaks','pausas inteligentes')}</span>`:`<span class="muted">${T('pauze','break','pausa')} ${w.pause} s</span>`}</div>
- ${w.shuffle?`<div class="note"><b>${T('Shuffle staat aan.','Shuffle is on.','Shuffle ativo.')}</b> ${T('Bij elke start een nieuwe volgorde','A new order every time','Uma nova ordem cada vez')}${w.count?`, ${w.count} / ${w.items.length}`:''}${w.group?T(', gegroepeerd op plek',', grouped by place',', agrupado por local'):''}. ${T('Links/rechts-paren blijven bij elkaar.','Left/right pairs stay together.','Pares esquerda/direita ficam juntos.')}</div>`:''}
+ ${w.shuffle?`<div class="note"><b>${T('Bij Start geshuffeld:','With Start shuffled:','Com Iniciar aleatório:')}</b> ${T('elke keer een nieuwe volgorde','a new order every time','uma nova ordem cada vez')}${w.count?`, ${w.count} / ${w.items.length}`:''}${w.group?T(', gegroepeerd op plek',', grouped by place',', agrupado por local'):''}. ${T('Links/rechts-paren blijven bij elkaar.','Left/right pairs stay together.','Pares esquerda/direita ficam juntos.')}</div>`:''}
  <ul class="el">${w.items.map(x=>{const e=ex(x.e);return`<li><span class="thumb">${fig(e.pose,e.f)}</span><span class="nm"><b>${esc(e.n)}</b><span class="small muted">${mmss(durOf(w,x))} · ${esc(PLEK()[e.p])}${e.obj&&e.p==='object'?' ('+esc(e.obj)+')':''}</span></span></li>`}).join('')}</ul>
- <div class="stick"><button class="btn" data-a="start" data-id="${w.id}">${ICO.play} ${w.shuffle?T('Shuffle en starten','Shuffle and start','Shuffle e começar'):T('Workout starten','Start workout','Iniciar treino')}</button>${w.shuffle?`<button class="btn sec" data-a="startfix" data-id="${w.id}">${T('Op volgorde','In order','Por ordem')}</button>`:`<button class="btn sec" data-a="startshuf" data-id="${w.id}">${ICO.shuf.replace('<svg','<svg style="fill:none;stroke:currentColor;stroke-width:2.2"')} 1× shuffle</button>`}</div></div>`;
+ <div class="stick"><button class="btn" data-a="start" data-id="${w.id}">${ICO.play} ${T('Start','Start','Iniciar')}</button><button class="btn sec" data-a="startshuf" data-id="${w.id}">${ICO.shuf.replace('<svg','<svg style="fill:none;stroke:currentColor;stroke-width:2.2"')} ${T('Start geshuffeld','Start shuffled','Iniciar aleatório')}</button></div></div>`;
 }
 
 /* ---------- bewerken ---------- */
@@ -767,6 +775,12 @@ function enter(){const p=R.ph[R.i],e=ex(R.list[p.i].e);R.sec=-1;
 function loop(){if(!R||!R.run)return;const now=performance.now();R.left-=now-R.last;R.last=now;
  const s=Math.ceil(R.left/1000);if(s!==R.sec){R.sec=s;if(s<=3&&s>0)tick();draw()}
  if(R.left<=0){if(R.ph[R.i].k==='ex')ding();R.i++;if(R.i>=R.ph.length)return finish();R.left=R.ph[R.i].s*1000;enter()}}
+function jumpTo(target){if(target>=R.list.length)return finish();R.i=R.ph.findIndex(p=>p.i===target);R.left=R.ph[R.i].s*1000;R.last=performance.now();enter()}
+function playlist(){const cur=R.ph[R.i].i;
+ const bg=sheet(`${T('Oefeningen','Exercises','Exercícios')} · ${cur+1} / ${R.list.length}`,`<ol class="pl">${R.list.map((x,i)=>{const e=ex(x.e);return`<li class="${i<cur?'done':i===cur?'now':''}" data-j="${i}"><span class="pn">${i+1}</span><span class="thumb">${fig(e.pose,e.f)}</span><span class="nm"><b>${esc(e.n)}</b><span class="small muted">${mmss(durOf(R.w,x))} · ${esc(PLEK()[e.p])}</span></span>${i===cur?`<span class="chip">${T('nu','now','agora')}</span>`:''}</li>`}).join('')}</ol>`);
+ bg.querySelector('.pl').onclick=e=>{const li=e.target.closest('[data-j]');if(!li)return;bg.remove();jumpTo(+li.dataset.j)};
+ setTimeout(()=>bg.querySelector('.pl .now')?.scrollIntoView({block:'center'}),50);
+}
 function jump(dir){const cur=R.ph[R.i];let target=cur.i+dir;
  if(dir<0&&cur.k==='ex'&&(cur.s*1000-R.left)>3000)target=cur.i;
  if(target<0)target=0;if(target>=R.list.length)return finish();
@@ -779,8 +793,8 @@ function draw(full){const el=document.getElementById('player');if(!el||R.done)re
  const prevE=p.i>0?ex(R.list[p.i-1].e):null;
  if(full){
   el.className=p.k==='prep'?'prep':'';
-  const hint=p.k==='prep'?(R.i===0?T('Maak je klaar','Get ready','Prepara-te'):(e.p==='object'&&prevE?.p!=='object'?T(`Loop naar je ${e.obj||'object'}`,`Go to your ${e.obj||'object'}`,`Vai até à ${e.obj||'objeto'}`):(prevE?.p==='object'&&e.p!=='object'?T('Terug naar je plek','Back to your spot','Volta ao teu lugar'):T('Pauze','Break','Pausa')))):`${p.i+1} / ${R.list.length}`;
-  el.innerHTML=`<div><div class="pt"><button class="ib" data-p="close" aria-label="Stop">${ICO.x}</button><div class="ctr"><div class="big num" id="pn">${sec}</div><div class="ph">${esc(hint)}</div></div><span></span></div><div class="bar"><i id="pb"></i></div></div>
+  const hint=p.k==='prep'?(R.i===0?T('Maak je klaar','Get ready','Prepara-te'):(e.p==='object'&&prevE?.p!=='object'?T(`Loop naar je ${e.obj||'object'}`,`Go to your ${e.obj||'object'}`,`Vai até à ${e.obj||'objeto'}`):(prevE?.p==='object'&&e.p!=='object'?T('Terug naar je plek','Back to your spot','Volta ao teu lugar'):T('Pauze','Break','Pausa')))):T('Bezig','Go!','Já!');
+  el.innerHTML=`<div><div class="pt"><button class="ib" data-p="close" aria-label="Stop">${ICO.x}</button><div class="ctr"><div class="big num" id="pn">${sec}</div><div class="ph">${esc(hint)}</div></div><button class="ib" data-p="list" aria-label="${T('Alle oefeningen','All exercises','Todos os exercícios')}">${ICO.list}</button></div><div class="bar"><i id="pb"></i></div><div class="cnt"><b>${p.i+1} / ${R.list.length}</b><span id="prem"></span></div></div>
   <div class="stage">${fig(e.pose,e.f)}<div class="expl" id="pe"><h2>${esc(e.n)}</h2><p>${plekChip(e).replace('chip','chip" style="color:#fff')}</p><ol class="steps">${e.t.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p style="opacity:.8;font-size:14px;margin-top:18px">${T('Algemene uitleg. Stop als iets pijn doet.','General instructions. Stop if anything hurts.','Instruções gerais. Para se algo doer.')}</p></div></div>
   <div class="bt"><div class="nx">${p.k==='prep'?T('Hierna:','Next:','A seguir:'):''}</div><h2>${esc(e.n)}</h2>${e.p==='object'&&e.obj?`<span class="wh">${T('Nodig','Needed','Precisas')}: ${esc(e.obj)}</span>`:''}<button class="learn" data-p="learn">${T('Uitleg','How to','Como fazer')}</button>
   <div class="ctl"><button data-p="prev" aria-label="${T('Vorige','Previous','Anterior')}">${ICO.prev}</button><button class="pp" data-p="pp" aria-label="${R.run?'Pause':'Play'}">${R.run?ICO.pause:ICO.play}</button><button data-p="next" aria-label="${T('Volgende','Next','Seguinte')}">${ICO.next}</button></div></div>`;
@@ -788,6 +802,7 @@ function draw(full){const el=document.getElementById('player');if(!el||R.done)re
  const n=el.querySelector('#pn');if(n)n.textContent=sec;
  const done=R.ph.slice(0,R.i).reduce((a,q)=>a+q.s,0)+(p.s-R.left/1000),all=R.ph.reduce((a,q)=>a+q.s,0);
  const b=el.querySelector('#pb');if(b)b.style.width=Math.min(100,done/all*100)+'%';
+ const pr=el.querySelector('#prem');if(pr)pr.textContent=T('nog ','left ','faltam ')+mmss(Math.max(0,Math.ceil(all-done)));
 }
 
 /* ---------- klikken ---------- */
@@ -800,6 +815,7 @@ document.addEventListener('click',async e=>{
   if(a==='close'){if(R.done||await ask(T('Workout stoppen?','Stop workout?','Parar treino?'),T('Stoppen','Stop','Parar'),T('Doorgaan','Continue','Continuar')))closeP();return}
   if(a==='again'){const w=R.w,f=R.force;closeP();start(w,f);return}
   if(a==='pp'){audio();R.run=!R.run;R.last=performance.now();if(!R.run)try{speechSynthesis.cancel()}catch(e){}draw(true);return}
+  if(a==='list')return playlist();
   if(a==='prev')return jump(-1);if(a==='next')return jump(1);
   if(a==='learn'){const x=document.getElementById('pe');x.classList.toggle('on');pb.textContent=x.classList.contains('on')?T('Sluit uitleg','Close','Fechar'):T('Uitleg','How to','Como fazer');return}
  }
@@ -808,7 +824,7 @@ document.addEventListener('click',async e=>{
   case'startlocal':try{localStorage.setItem('7min.lang',LANG)}catch(e){}D.set.lang=LANG;store();go({tab:'home'});openPending();break;
   case'open':go({tab:'home',view:'detail',id:w.id});break;
   case'home':go({tab:'home'});break;
-  case'start':start(w);break;
+  case'start':start({...w,shuffle:false,count:0});break;
   case'startshuf':start(w,true);break;
   case'startfix':start({...w,shuffle:false});break;
   case'new':draft=newW();dirty=false;go({tab:'home',view:'edit',isNew:true});break;
