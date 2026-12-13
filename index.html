@@ -316,7 +316,7 @@ const W0=l=>{const t=(a,b,c)=>({nl:a,en:b,pt:c})[l]||a;return[
 
 /* ---------- opslag ---------- */
 const KEY='7min.v1';
-const SET0={sound:true,voice:true,wake:true,prep:10,pl:{grond:5,staand:5,object:15}};
+const SET0={sound:true,voice:false,wake:true,prep:10,pl:{grond:5,staand:5,object:15}};
 const fresh=()=>({workouts:W0(LANG),custom:{},over:{},set:{...structuredClone(SET0),lang:LANG},updated:0});
 const norm=d=>{if(!d||!Array.isArray(d.workouts))d=fresh();
  d.set={...SET0,...d.set,pl:{...SET0.pl,...((d.set||{}).pl)}};d.custom=d.custom||{};d.over=d.over||{};d.updated=d.updated||0;return d};
