@@ -127,6 +127,10 @@ label.f{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
 .esum svg{width:20px;height:20px;fill:none;stroke:var(--blue);stroke-width:2.2;stroke-linecap:round}
 .as{font-size:13px;font-weight:600;color:var(--rek);opacity:0;transition:opacity .3s;white-space:nowrap}
 .as.on{opacity:1}
+.info{color:var(--blue);width:40px;height:40px;flex:none}
+.info svg{width:22px;height:22px}
+.tinfo{position:relative;cursor:pointer}
+.ib2{position:absolute;right:-4px;top:-4px;width:18px;height:18px;border-radius:50%;background:var(--blue);color:#fff;font:italic 700 12px/18px Georgia,serif;text-align:center;box-shadow:0 1px 3px #0003}
 .linkbtn{color:var(--blue);font-weight:600;min-height:44px;text-decoration:underline}
 .btn.big{min-height:54px;font-size:18px;width:100%}
 .btn:disabled{opacity:.6}
@@ -359,6 +363,7 @@ const ICO={
  next:'<svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>',
  swap:'<svg viewBox="0 0 24 24"><path d="M4 9h13l-4-4M20 15H7l4 4"/></svg>',
  grip:'<svg viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></g></svg>',
+ info:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>',
  clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>',
  bolt:'<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
  dots:'<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="19" r="1.6" fill="currentColor"/></svg>',
@@ -642,9 +647,9 @@ function quickSheet(){
   bg.querySelector('#qgo').disabled=bg.querySelector('#qsave').disabled=!(w&&w.items.length);
   if(!w){box.innerHTML=`<p class="note">${T('Kies minstens één soort oefening.','Choose at least one kind of exercise.','Escolhe pelo menos um tipo de exercício.')}</p>`;return}
   box.innerHTML=`<p class="small muted" style="margin:6px 0">${w.items.length} ${T('oefeningen','exercises','exercícios')} · ${fmt(total(w))} · ${T('sleep aan de puntjes om te verplaatsen, ⇄ vervangt door een andere','drag by the dots to move, ⇄ swaps for another','arrasta pelos pontos para mover, ⇄ troca por outro')}</p>
-  <div class="ed"><div id="qitems">${w.items.map((x,i)=>{const e=ex(x.e);return`<div class="it"><span class="drag grab" aria-label="${T('Slepen om te verplaatsen','Drag to move','Arrasta para mover')}">${ICO.grip}</span><span class="thumb">${fig(e.pose,e.f)}</span><span class="nm"><b>${esc(e.n)}</b><br>${plekChip(e)}</span><input type="number" inputmode="numeric" min="3" max="600" data-qs="${i}" value="${x.s??''}" placeholder="${w.dur}" aria-label="${T('Seconden','Seconds','Segundos')}"><span class="small muted">s</span><button class="ib" data-qrm="${i}" aria-label="${T('Vervangen door een andere','Replace with another','Substituir por outro')}" title="${T('Vervangen door een andere','Replace with another','Substituir por outro')}" style="color:var(--blue)">${ICO.swap}</button></div>`}).join('')}</div></div>
+  <div class="ed"><div id="qitems">${w.items.map((x,i)=>{const e=ex(x.e);return`<div class="it"><span class="drag grab" aria-label="${T('Slepen om te verplaatsen','Drag to move','Arrasta para mover')}">${ICO.grip}</span><span class="thumb tinfo" data-info="${esc(e.id)}">${fig(e.pose,e.f)}<i class="ib2">i</i></span><span class="nm"><b>${esc(e.n)}</b><br>${plekChip(e)}</span><input type="number" inputmode="numeric" min="3" max="600" data-qs="${i}" value="${x.s??''}" placeholder="${w.dur}" aria-label="${T('Seconden','Seconds','Segundos')}"><span class="small muted">s</span><button class="ib" data-qrm="${i}" aria-label="${T('Vervangen door een andere','Replace with another','Substituir por outro')}" title="${T('Vervangen door een andere','Replace with another','Substituir por outro')}" style="color:var(--blue)">${ICO.swap}</button></div>`}).join('')}</div></div>
   <button class="btn sec" id="qadd" style="margin-top:10px">${ICO.plus.replace('<svg','<svg style="fill:none;stroke:currentColor;stroke-width:2.5"')} ${T('Oefening toevoegen','Add exercise','Adicionar exercício')}</button>`;
-  sortable(box.querySelector('#qitems'),'.it',null,(f,t)=>{const[m]=w.items.splice(f,1);w.items.splice(t,0,m);drawList()});
+  sortable(box.querySelector('#qitems'),'.it',null,(f,t)=>{moveItem(w.items,f,t);drawList()});
   box.querySelectorAll('[data-qs]').forEach(el=>el.onchange=()=>{const v=parseInt(el.value);w.items[+el.dataset.qs].s=v>0?v:null;drawList()});
   box.querySelectorAll('[data-qrm]').forEach(el=>el.onclick=()=>{quickReplace(q,w,+el.dataset.qrm);drawList()});
   box.querySelector('#qadd').onclick=()=>picker(ids=>{w.items.push(...ids.map(e=>({e,s:null})));drawList()},w)};
@@ -673,9 +678,20 @@ function vDetail(){
  <button class="ib" data-a="share" data-id="${w.id}" aria-label="${T('Delen','Share','Partilhar')}">${ICO.share}</button><button class="ib" data-a="edit" data-id="${w.id}" aria-label="${T('Bewerken','Edit','Editar')}">${ICO.edit}</button></header>
  <div class="det"><h2>${esc(w.name)}</h2><div class="sub"><span class="cat c-${w.cat}">${CATS()[w.cat]}</span><span class="muted">${fmt(total(w))}</span>${w.pmode==='slim'?`<span class="chip muted">${T('slimme pauzes','smart breaks','pausas inteligentes')}</span>`:`<span class="muted">${T('pauze','break','pausa')} ${w.pause} s</span>`}</div>
  ${w.shuffle?`<div class="note"><b>${T('Bij Start geshuffeld:','With Start shuffled:','Com Iniciar aleatório:')}</b> ${T('elke keer een nieuwe volgorde','a new order every time','uma nova ordem cada vez')}${w.count?`, ${w.count} / ${w.items.length}`:''}${w.group?T(', gegroepeerd op plek',', grouped by place',', agrupado por local'):''}. ${T('Links/rechts-paren blijven bij elkaar.','Left/right pairs stay together.','Pares esquerda/direita ficam juntos.')}</div>`:''}
- <ul class="el">${w.items.map(x=>{const e=ex(x.e);return`<li><span class="thumb">${fig(e.pose,e.f)}</span><span class="nm"><b>${esc(e.n)}</b><span class="small muted">${mmss(durOf(w,x))} · ${esc(PLEK()[e.p])}${e.obj&&e.p==='object'?' ('+esc(e.obj)+')':''}</span></span></li>`}).join('')}</ul>
+ <ul class="el">${w.items.map(x=>{const e=ex(x.e);return`<li><span class="thumb">${fig(e.pose,e.f)}</span><span class="nm"><b>${esc(e.n)}</b><span class="small muted">${mmss(durOf(w,x))} · ${esc(PLEK()[e.p])}${e.obj&&e.p==='object'?' ('+esc(e.obj)+')':''}</span></span>${INFO(e.id)}</li>`}).join('')}</ul>
  <div class="stick"><button class="btn" data-a="start" data-id="${w.id}">${ICO.play} ${T('Start','Start','Iniciar')}</button><button class="btn sec" data-a="startshuf" data-id="${w.id}">${ICO.shuf.replace('<svg','<svg style="fill:none;stroke:currentColor;stroke-width:2.2"')} ${T('Start geshuffeld','Start shuffled','Iniciar aleatório')}</button></div></div>`;
 }
+
+/* ---------- links/rechts-paren ---------- */
+const mateOf=id=>{const m=BASE[id]&&id.match(/^(.*)(L|R)$/);if(!m)return null;const o=m[1]+(m[2]==='L'?'R':'L');return BASE[o]?o:null};
+// blok = de oefening plus zijn partner als die er direct naast staat
+const block=(items,i)=>{const mt=mateOf(items[i].e);if(mt){if(items[i+1]&&items[i+1].e===mt)return[i,i+1];if(items[i-1]&&items[i-1].e===mt)return[i-1,i]}return[i,i]};
+function moveItem(items,f,t){const[a,b]=block(items,f),n=b-a+1;if(t>=a&&t<=b)return;const blk=items.splice(a,n);
+ let dest;if(t>b){const[,d]=block(items,Math.min(t-n,items.length-1));dest=d+1}else{const[c]=block(items,t);dest=c}
+ items.splice(dest,0,...blk)}
+function removeItem(items,i){const[a,b]=block(items,i);items.splice(a,b-a+1)}
+const withMates=ids=>{const out=[];for(const id of ids){if(!out.includes(id))out.push(id);const mt=mateOf(id);if(mt&&!out.includes(mt))out.push(mt)}return out};
+const INFO=id=>`<button class="ib info" data-info="${esc(id)}" aria-label="${T('Info over deze oefening','About this exercise','Sobre este exercício')}">${ICO.info}</button>`;
 
 /* ---------- slepen (gedeeld) ---------- */
 function scroller(el){for(let p=el.parentElement;p&&p!==document.body;p=p.parentElement){const o=getComputedStyle(p).overflowY;if((o==='auto'||o==='scroll')&&p.scrollHeight>p.clientHeight)return p}return window}
@@ -729,7 +745,7 @@ function vEdit(){
  </section>
  <section><div class="tl"><h2>${T('Oefeningen','Exercises','Exercícios')} <span class="muted" style="font-size:20px">${w.items.length}</span></h2><button class="btn sec" data-a="pick">${ICO.plus.replace('<svg','<svg style="fill:none;stroke:currentColor;stroke-width:2.5"')} ${T('Toevoegen','Add','Adicionar')}</button></div>
  ${w.items.length?'':`<p class="muted">${T('Voeg minimaal één oefening toe.','Add at least one exercise.','Adiciona pelo menos um exercício.')}</p>`}
- <div id="items">${w.items.map((x,i)=>{const e=ex(x.e);return`<div class="it"><span class="drag grab" aria-label="${T('Slepen om te verplaatsen','Drag to move','Arrasta para mover')}">${ICO.grip}</span><span class="thumb">${fig(e.pose,e.f)}</span><span class="nm"><b>${esc(e.n)}</b><br>${plekChip(e)}</span>
+ <div id="items">${w.items.map((x,i)=>{const e=ex(x.e);return`<div class="it"><span class="drag grab" aria-label="${T('Slepen om te verplaatsen','Drag to move','Arrasta para mover')}">${ICO.grip}</span><span class="thumb tinfo" data-info="${esc(e.id)}">${fig(e.pose,e.f)}<i class="ib2">i</i></span><span class="nm"><b>${esc(e.n)}</b><br>${plekChip(e)}</span>
  <input type="number" inputmode="numeric" min="3" max="600" data-sec="${i}" value="${x.s??''}" placeholder="${w.dur}" aria-label="${T('Seconden','Seconds','Segundos')}"><span class="small muted">s</span>
  <span style="display:grid"><button class="ib" data-a="mv" data-i="${i}" data-d="-1" aria-label="${T('Omhoog','Up','Subir')}">${ICO.up}</button><button class="ib" data-a="mv" data-i="${i}" data-d="1" aria-label="${T('Omlaag','Down','Descer')}">${ICO.down}</button></span>
  <button class="ib" data-a="rm" data-i="${i}" aria-label="${T('Verwijderen','Remove','Remover')}" style="color:var(--cardio)">${ICO.del}</button></div>`}).join('')}</div>
@@ -742,7 +758,7 @@ function vEdit(){
  document.getElementById('w-name').oninput=e=>{w.name=e.target.value;dirty=true;clearTimeout(asT);asT=setTimeout(autosave,500)};
  on('w-cat',v=>w.cat=v);on('w-dur',v=>w.dur=+v);on('w-pm',v=>w.pmode=v);on('w-pause',v=>w.pause=+v);on('w-count',v=>w.count=+v);
  app.querySelectorAll('[data-sec]').forEach(el=>el.onchange=()=>{const v=parseInt(el.value);w.items[+el.dataset.sec].s=v>0?v:null;autosave();editSum()});
- sortable(document.getElementById('items'),'.it',null,(f,t)=>{const[m]=w.items.splice(f,1);w.items.splice(t,0,m);autosave();vEdit()});
+ sortable(document.getElementById('items'),'.it',null,(f,t)=>{moveItem(w.items,f,t);autosave();vEdit()});
 }
 const FILTERS=extra=>[['all',T('Alles','All','Todos')],...Object.entries(CATS()),...Object.entries(PLEK()).map(([k,n])=>['p:'+k,n]),...(extra?[['eigen',T('Eigen','Mine','Meus')]]:[])];
 function picker(onAdd,base){
@@ -751,7 +767,7 @@ function picker(onAdd,base){
  const draw=()=>{
   bg.querySelector('#pf').innerHTML=FILTERS().map(([k,n])=>`<button data-f="${k}" class="${f===k?'on':''}">${n}</button>`).join('');
   const list=allEx().filter(e=>(f==='all'||e.c===f||'p:'+e.p===f)&&e.n.toLowerCase().includes(q.toLowerCase()));
-  bg.querySelector('#pl').innerHTML=list.map(e=>`<li data-e="${esc(e.id)}" class="${sel.includes(e.id)?'on':''}"><span class="thumb">${fig(e.pose,e.f)}</span><span class="nm"><b>${esc(e.n)}</b><span>${plekChip(e)}</span></span>${sel.includes(e.id)?`<b class="muted">${sel.indexOf(e.id)+1}</b>`:''}<span class="ck"></span></li>`).join('')||`<p class="muted">${T('Niets gevonden.','Nothing found.','Nada encontrado.')}</p>`;
+  bg.querySelector('#pl').innerHTML=list.map(e=>`<li data-e="${esc(e.id)}" class="${sel.includes(e.id)?'on':''}"><span class="thumb">${fig(e.pose,e.f)}</span><span class="nm"><b>${esc(e.n)}</b><span>${plekChip(e)}</span></span>${sel.includes(e.id)?`<b class="muted">${sel.indexOf(e.id)+1}</b>`:''}${INFO(e.id)}<span class="ck"></span></li>`).join('')||`<p class="muted">${T('Niets gevonden.','Nothing found.','Nada encontrado.')}</p>`;
   bg.querySelector('#padd').textContent=sel.length?`${sel.length} ${T('toevoegen','add','adicionar')}`:T('Toevoegen','Add','Adicionar');
   if(base){const items=[...base.items,...sel.map(e=>({e,s:null}))],w={...base,shuffle:false,count:0,items};
    bg.querySelector('#psum').innerHTML=`${ICO.clock}<b>${items.length?fmt(total(w)):'0 s'}</b> <span class="muted">· ${items.length} ${T('oefeningen','exercises','exercícios')}${sel.length?` <span class="plus">(+${sel.length})</span>`:''}</span>`}
@@ -761,7 +777,7 @@ function picker(onAdd,base){
  const sh=bg.querySelector('.sheet');sh.insertBefore(top,sh.querySelector('.bd'));
  bg.querySelector('#pq').oninput=e=>{q=e.target.value;draw()};
  bg.querySelector('#pf').onclick=e=>{const b=e.target.closest('[data-f]');if(b){f=b.dataset.f;draw()}};
- bg.querySelector('#pl').onclick=e=>{const li=e.target.closest('[data-e]');if(!li)return;const id=li.dataset.e;sel=sel.includes(id)?sel.filter(x=>x!==id):[...sel,id];draw()};
+ bg.querySelector('#pl').onclick=e=>{if(e.target.closest('[data-info]'))return;const li=e.target.closest('[data-e]');if(!li)return;const id=li.dataset.e,mt=mateOf(id);sel=sel.includes(id)?sel.filter(x=>x!==id&&x!==mt):withMates([...sel,id]);draw()};
  bg.querySelector('#padd').onclick=()=>{onAdd(sel);bg.remove()};
  draw();
 }
@@ -774,7 +790,7 @@ function vLib(){
   document.getElementById('lf').innerHTML=FILTERS(true).map(([k,n])=>`<button data-f="${k}" class="${LF.f===k?'on':''}">${n}</button>`).join('');
   const list=allEx().filter(e=>(LF.f==='all'||e.c===LF.f||'p:'+e.p===LF.f||(LF.f==='eigen'&&D.custom[e.id]))&&e.n.toLowerCase().includes(LF.q.toLowerCase())).sort((a,b)=>a.n.localeCompare(b.n,LANG));
   const use=id=>D.workouts.filter(w=>w.items.some(i=>i.e===id)).length;
-  document.getElementById('ll').innerHTML=list.map(e=>`<li><span class="thumb">${fig(e.pose,e.f)}</span><button class="nm" data-a="exinfo" data-e="${esc(e.id)}"><b>${esc(e.n)}</b><span class="row" style="gap:8px"><span class="cat c-${e.c}" style="font-size:13px">${CATS()[e.c]}</span>${plekChip(e)}${use(e.id)?`<span class="small muted">${T('in','in','em')} ${use(e.id)} workout${use(e.id)>1?'s':''}</span>`:''}</span></button></li>`).join('')||`<p class="muted">${T('Niets gevonden.','Nothing found.','Nada encontrado.')}</p>`;
+  document.getElementById('ll').innerHTML=list.map(e=>`<li><span class="thumb">${fig(e.pose,e.f)}</span><button class="nm" data-a="exinfo" data-e="${esc(e.id)}"><b>${esc(e.n)}</b><span class="row" style="gap:8px"><span class="cat c-${e.c}" style="font-size:13px">${CATS()[e.c]}</span>${plekChip(e)}${use(e.id)?`<span class="small muted">${T('in','in','em')} ${use(e.id)} workout${use(e.id)>1?'s':''}</span>`:''}</span></button>${INFO(e.id)}</li>`).join('')||`<p class="muted">${T('Niets gevonden.','Nothing found.','Nada encontrado.')}</p>`;
  };
  document.getElementById('lq').oninput=e=>{LF.q=e.target.value;draw()};
  document.getElementById('lf').onclick=e=>{const b=e.target.closest('[data-f]');if(b){LF.f=b.dataset.f;draw()}};
@@ -994,10 +1010,11 @@ function playlist(){
  const bg=sheet('',`<p class="small muted" style="margin:0 0 8px">${T('Tik om te springen. Sleep komende oefeningen aan de puntjes om de volgorde te veranderen.','Tap to jump. Drag upcoming exercises by the dots to reorder.','Toca para saltar. Arrasta os próximos exercícios pelos pontos para reordenar.')}</p><ol class="pl"></ol>`);
  const ol=bg.querySelector('.pl');
  const drawPl=()=>{const cur=R.ph[R.i].i;bg.querySelector('h2').textContent=`${T('Oefeningen','Exercises','Exercícios')} · ${cur+1} / ${R.list.length}`;
-  ol.innerHTML=R.list.map((x,i)=>{const e=ex(x.e);return`<li class="${i<cur?'done':i===cur?'now':'up'}" data-j="${i}"><span class="pn">${i+1}</span>${i>cur?`<span class="drag grab" aria-label="${T('Slepen om te verplaatsen','Drag to move','Arrasta para mover')}">${ICO.grip}</span>`:'<span class="grab"></span>'}<span class="thumb">${fig(e.pose,e.f)}</span><span class="nm"><b>${esc(e.n)}</b><span class="small muted">${mmss(durOf(R.w,x))} · ${esc(PLEK()[e.p])}</span></span>${i===cur?`<span class="chip">${T('nu','now','agora')}</span>`:''}</li>`}).join('')};
+  const lock=R.list[cur+1]&&mateOf(R.list[cur].e)===R.list[cur+1].e?cur+1:-1;
+  ol.innerHTML=R.list.map((x,i)=>{const e=ex(x.e);return`<li class="${i<cur?'done':i===cur?'now':i===lock?'next':'up'}" data-j="${i}"><span class="pn">${i+1}</span>${i>cur&&i!==lock?`<span class="drag grab" aria-label="${T('Slepen om te verplaatsen','Drag to move','Arrasta para mover')}">${ICO.grip}</span>`:'<span class="grab"></span>'}<span class="thumb tinfo" data-info="${esc(e.id)}">${fig(e.pose,e.f)}<i class="ib2">i</i></span><span class="nm"><b>${esc(e.n)}</b><span class="small muted">${mmss(durOf(R.w,x))} · ${esc(PLEK()[e.p])}</span></span>${i===cur?`<span class="chip">${T('nu','now','agora')}</span>`:''}</li>`}).join('')};
  drawPl();
- sortable(ol,'li',li=>li.classList.contains('up'),(f,t)=>{const cp=R.ph[R.i];const[m]=R.list.splice(f,1);R.list.splice(t,0,m);R.ph=phases(R.w,R.list);R.i=Math.max(0,R.ph.findIndex(p=>p.i===cp.i&&p.k===cp.k));draw(true);drawPl()});
- ol.onclick=e=>{if(e.target.closest('.drag'))return;const li=e.target.closest('[data-j]');if(!li)return;bg.remove();jumpTo(+li.dataset.j)};
+ sortable(ol,'li',li=>li.classList.contains('up'),(f,t)=>{const cp=R.ph[R.i];const[ba]=block(R.list,f);if(ba<=cp.i){const[m]=R.list.splice(f,1);R.list.splice(t,0,m)}else moveItem(R.list,f,t);R.ph=phases(R.w,R.list);R.i=Math.max(0,R.ph.findIndex(p=>p.i===cp.i&&p.k===cp.k));draw(true);drawPl()});
+ ol.onclick=e=>{if(e.target.closest('.drag')||e.target.closest('[data-info]'))return;const li=e.target.closest('[data-j]');if(!li)return;bg.remove();jumpTo(+li.dataset.j)};
  setTimeout(()=>ol.querySelector('.now')?.scrollIntoView({block:'center'}),50);
 }
 function jump(dir){const cur=R.ph[R.i];let target=cur.i+dir;
@@ -1030,6 +1047,7 @@ document.addEventListener('click',async e=>{
  const lg=e.target.closest('[data-lang]');if(lg){setLang(lg.dataset.lang);D.set.lang=LANG;store();render();return}
  const wm=e.target.closest('[data-wm]');if(wm){WM=wm.dataset.wm;render();return}
  const tb=e.target.closest('[data-tab]');if(tb&&!tb.closest('#tabs')){go({tab:tb.dataset.tab});return}
+ const inf=e.target.closest('[data-info]');if(inf){exInfo(inf.dataset.info);return}
  const stg=R&&!R.done&&e.target.closest('#player .stage');if(stg&&!e.target.closest('.expl')){audio();R.run=!R.run;R.last=performance.now();if(!R.run)try{speechSynthesis.cancel()}catch(err){}draw(true);return}
  const pb=e.target.closest('[data-p]');
  if(pb&&R){const a=pb.dataset.p;
@@ -1055,8 +1073,8 @@ document.addEventListener('click',async e=>{
   case'save':clearTimeout(asT);if(!draft.items.length){toast(T('Voeg minimaal één oefening toe','Add at least one exercise','Adiciona pelo menos um exercício'));break}autosave();go({tab:'home',view:'detail',id:draft.id});break;
   case'delw':if(await ask(T(`"${draft.name}" verwijderen?`,`Delete "${draft.name}"?`,`Apagar "${draft.name}"?`),T('Verwijderen','Delete','Apagar'))){D.workouts=D.workouts.filter(x=>x.id!==draft.id);save();go({tab:'home'})}break;
   case'tg':draft[b.dataset.k]=!draft[b.dataset.k];autosave();vEdit();break;
-  case'mv':{const i=+b.dataset.i,j=i+ +b.dataset.d;if(j>=0&&j<draft.items.length){[draft.items[i],draft.items[j]]=[draft.items[j],draft.items[i]];autosave();vEdit()}break}
-  case'rm':draft.items.splice(+b.dataset.i,1);autosave();vEdit();break;
+  case'mv':{const it=draft.items,i=+b.dataset.i,d=+b.dataset.d,[a,z]=block(it,i),t=d<0?a-1:z+1;if(t>=0&&t<it.length){moveItem(it,i,t);autosave();vEdit()}break}
+  case'rm':removeItem(draft.items,+b.dataset.i);autosave();vEdit();break;
   case'pick':picker(ids=>{draft.items.push(...ids.map(e=>({e,s:null})));autosave();vEdit()},draft);break;
   case'share':shareW(w);break;
   case'more':moreMenu(w);break;
