@@ -117,6 +117,8 @@ label.f{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
 .pl li.now{background:var(--card);outline:2px solid var(--blue)}
 .pl .pn{width:26px;text-align:end;font-weight:700;color:var(--mut);flex:none}
 .pl .nm{flex:1;display:grid;line-height:1.25}
+.as{font-size:13px;font-weight:600;color:var(--rek);opacity:0;transition:opacity .3s;white-space:nowrap}
+.as.on{opacity:1}
 .linkbtn{color:var(--blue);font-weight:600;min-height:44px;text-decoration:underline}
 .btn.big{min-height:54px;font-size:18px;width:100%}
 .btn:disabled{opacity:.6}
@@ -645,11 +647,17 @@ function sortable(list,rowSel,can,done){if(!list)return;
 }
 
 /* ---------- bewerken ---------- */
-let draft=null,dirty=false;
+let draft=null,dirty=false,asT=null;
+function autosave(){dirty=true;if(!draft||(!draft.items.length&&!D.workouts.some(x=>x.id===draft.id)))return;
+ const w=structuredClone(draft);w.name=w.name.trim()||T('Mijn workout','My workout','O meu treino');
+ const k=D.workouts.findIndex(x=>x.id===w.id);if(k>=0)D.workouts[k]=w;else D.workouts.push(w);save();
+ savedAt=Date.now();flashSaved()}
+let savedAt=0;
+function flashSaved(){setTimeout(()=>{const st=document.getElementById('as');if(!st||Date.now()-savedAt>1500)return;st.textContent=T('Opgeslagen ✓','Saved ✓','Guardado ✓');st.classList.add('on');setTimeout(()=>st.classList.remove('on'),1400)},0)}
 const newW=()=>({id:uid(),name:'',cat:'kracht',dur:30,pmode:'slim',pause:10,shuffle:false,count:0,group:false,items:[]});
 function vEdit(){
  const w=draft,opt=(a,v)=>a.map(x=>`<option value="${x}"${+x===+v?' selected':''}>${x} s</option>`).join('');
- app.innerHTML=`<header class="top"><button class="ib" data-a="cancel" aria-label="${T('Annuleren','Cancel','Cancelar')}">${ICO.x}</button><h1 style="font-size:30px">${V.isNew?T('Nieuwe workout','New workout','Novo treino'):T('Bewerken','Edit','Editar')}</h1><button class="btn" data-a="save">${T('Opslaan','Save','Guardar')}</button></header>
+ app.innerHTML=`<header class="top"><button class="ib" data-a="cancel" aria-label="${T('Terug','Back','Voltar')}">${ICO.back}</button><h1 style="font-size:30px;flex:1">${V.isNew?T('Nieuwe workout','New workout','Novo treino'):T('Bewerken','Edit','Editar')}</h1><span id="as" class="as"></span><button class="btn" data-a="save">${T('Klaar','Done','Feito')}</button></header>
  <div class="ed">
  <section><label class="f">${T('Naam','Name','Nome')}<input type="text" id="w-name" value="${esc(w.name)}" placeholder="${T('Naam van workout','Workout name','Nome do treino')}"></label>
  <label class="f">${T('Categorie','Category','Categoria')}<select id="w-cat">${Object.entries(CATS()).map(([k,n])=>`<option value="${k}"${w.cat===k?' selected':''}>${n}</option>`).join('')}</select></label></section>
@@ -672,11 +680,11 @@ function vEdit(){
  </section>
  ${V.isNew?'':`<section><button class="btn warn" data-a="delw">${T('Workout verwijderen','Delete workout','Apagar treino')}</button></section>`}
  </div>`;
- const on=(id,f)=>{const el=document.getElementById(id);if(el)el.onchange=()=>{f(el.value);dirty=true;vEdit()}};
- document.getElementById('w-name').oninput=e=>{w.name=e.target.value;dirty=true};
+ const on=(id,f)=>{const el=document.getElementById(id);if(el)el.onchange=()=>{f(el.value);autosave();vEdit()}};
+ document.getElementById('w-name').oninput=e=>{w.name=e.target.value;dirty=true;clearTimeout(asT);asT=setTimeout(autosave,500)};
  on('w-cat',v=>w.cat=v);on('w-dur',v=>w.dur=+v);on('w-pm',v=>w.pmode=v);on('w-pause',v=>w.pause=+v);on('w-count',v=>w.count=+v);
- app.querySelectorAll('[data-sec]').forEach(el=>el.onchange=()=>{const v=parseInt(el.value);w.items[+el.dataset.sec].s=v>0?v:null;dirty=true});
- sortable(document.getElementById('items'),'.it',null,(f,t)=>{const[m]=w.items.splice(f,1);w.items.splice(t,0,m);dirty=true;vEdit()});
+ app.querySelectorAll('[data-sec]').forEach(el=>el.onchange=()=>{const v=parseInt(el.value);w.items[+el.dataset.sec].s=v>0?v:null;autosave()});
+ sortable(document.getElementById('items'),'.it',null,(f,t)=>{const[m]=w.items.splice(f,1);w.items.splice(t,0,m);autosave();vEdit()});
 }
 const FILTERS=extra=>[['all',T('Alles','All','Todos')],...Object.entries(CATS()),...Object.entries(PLEK()).map(([k,n])=>['p:'+k,n]),...(extra?[['eigen',T('Eigen','Mine','Meus')]]:[])];
 function picker(onAdd){
@@ -973,14 +981,13 @@ document.addEventListener('click',async e=>{
   case'startfix':start({...w,shuffle:false});break;
   case'new':draft=newW();dirty=false;go({tab:'home',view:'edit',isNew:true});break;
   case'edit':draft=structuredClone(w);dirty=false;go({tab:'home',view:'edit',id:w.id});break;
-  case'cancel':if(!dirty||await ask(T('Wijzigingen verwerpen?','Discard changes?','Descartar alterações?'),T('Verwerpen','Discard','Descartar')))go(V.isNew?{tab:'home'}:{tab:'home',view:'detail',id:V.id});break;
-  case'save':{draft.name=draft.name.trim()||T('Mijn workout','My workout','O meu treino');if(!draft.items.length){toast(T('Voeg minimaal één oefening toe','Add at least one exercise','Adiciona pelo menos um exercício'));break}
-   const k=D.workouts.findIndex(x=>x.id===draft.id);if(k>=0)D.workouts[k]=draft;else D.workouts.push(draft);save();go({tab:'home',view:'detail',id:draft.id});toast(T('Opgeslagen','Saved','Guardado'));break}
+  case'cancel':clearTimeout(asT);if(draft&&dirty)autosave();go(D.workouts.some(x=>x.id===draft.id)?{tab:'home',view:'detail',id:draft.id}:{tab:'home'});break;
+  case'save':clearTimeout(asT);if(!draft.items.length){toast(T('Voeg minimaal één oefening toe','Add at least one exercise','Adiciona pelo menos um exercício'));break}autosave();go({tab:'home',view:'detail',id:draft.id});break;
   case'delw':if(await ask(T(`"${draft.name}" verwijderen?`,`Delete "${draft.name}"?`,`Apagar "${draft.name}"?`),T('Verwijderen','Delete','Apagar'))){D.workouts=D.workouts.filter(x=>x.id!==draft.id);save();go({tab:'home'})}break;
-  case'tg':draft[b.dataset.k]=!draft[b.dataset.k];dirty=true;vEdit();break;
-  case'mv':{const i=+b.dataset.i,j=i+ +b.dataset.d;if(j>=0&&j<draft.items.length){[draft.items[i],draft.items[j]]=[draft.items[j],draft.items[i]];dirty=true;vEdit()}break}
-  case'rm':draft.items.splice(+b.dataset.i,1);dirty=true;vEdit();break;
-  case'pick':picker(ids=>{draft.items.push(...ids.map(e=>({e,s:null})));dirty=true;vEdit()});break;
+  case'tg':draft[b.dataset.k]=!draft[b.dataset.k];autosave();vEdit();break;
+  case'mv':{const i=+b.dataset.i,j=i+ +b.dataset.d;if(j>=0&&j<draft.items.length){[draft.items[i],draft.items[j]]=[draft.items[j],draft.items[i]];autosave();vEdit()}break}
+  case'rm':draft.items.splice(+b.dataset.i,1);autosave();vEdit();break;
+  case'pick':picker(ids=>{draft.items.push(...ids.map(e=>({e,s:null})));autosave();vEdit()});break;
   case'share':shareW(w);break;
   case'more':moreMenu(w);break;
   case'quick':quickSheet();break;
@@ -1021,7 +1028,7 @@ window.addEventListener('popstate',async()=>{guarded=false;
   if(pe&&pe.classList.contains('on')){pe.classList.remove('on');const l=document.querySelector('[data-p=learn]');if(l)l.textContent=T('Uitleg','How to','Como fazer')}
   else if(R.done)closeP();
   else if(await ask(T('Workout stoppen?','Stop workout?','Parar treino?'),T('Stoppen','Stop','Parar'),T('Doorgaan','Continue','Continuar')))closeP()}
- else if(V.view==='edit'){if(!dirty||await ask(T('Wijzigingen verwerpen?','Discard changes?','Descartar alterações?'),T('Verwerpen','Discard','Descartar')))go(V.isNew?{tab:'home'}:{tab:'home',view:'detail',id:V.id})}
+ else if(V.view==='edit'){clearTimeout(asT);if(draft&&dirty)autosave();go(D.workouts.some(x=>x.id===draft.id)?{tab:'home',view:'detail',id:draft.id}:{tab:'home'})}
  else if(V.view==='detail')go({tab:'home'});
  else if(V.tab&&V.tab!=='home')go({tab:'home'});
  guard()});
