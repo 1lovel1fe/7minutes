@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>7 minutes</title>
-<meta name="claude:search" content="Een workout-app in de stijl van Feeel: stel workouts samen uit een oefeningenbibliotheek, regel duur en pauzes, en speel ze af met een grote afteltimer, tikjes en een belletje. Oefeningen kunnen elke keer in willekeurige volgorde worden geshuffeld, en pauzes worden langer als je naar een stoel, muur of stang moet lopen. Werkt in de browser, ook offline, met deelcodes voor vrienden. Lijntekeningen in blauw en oranje.">
+<meta name="claude:search" content="Een workout-app in de stijl van Feeel: stel workouts samen uit een oefeningenbibliotheek, regel duur en pauzes, en speel ze af met een grote afteltimer, tikjes en een klaar-deuntje. Workouts kunnen geshuffeld worden, Snelle start maakt er een op tijd en soort oefening, en pauzes worden langer als je naar een stoel, muur of stang moet lopen. Kleurige bewegende lijnpoppetjes en thema's zoals regenboog en pastel, in het Nederlands, Engels en Portugees.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1b5fd6">
 <link rel="icon" href="icon-192.png">
@@ -909,7 +909,7 @@ function shareW(w){
  const bg=sheet(`"${w.name}" ${T('delen','share','partilhar')}`,`<div class="opts">
   ${CLOUD&&ACCT?OPT('user',T('Naar een andere gebruiker','To another user','Para outro utilizador'),T('Komt meteen binnen in hun app','Arrives straight in their app','Chega logo à app deles')):''}
   ${WEB?OPT('link',T('Link sturen','Send a link','Enviar ligação'),T('Via WhatsApp, Signal, mail… Opent direct in de app','Via WhatsApp, Signal, email… Opens straight in the app','Por WhatsApp, Signal, email… Abre logo na app')):''}
-  ${EMB?'':OPT('file',T('Als bestand','As a file','Como ficheiro'),T('Een klein bestandje om door te sturen of te bewaren','A small file to send or keep','Um pequeno ficheiro para enviar ou guardar')))}
+  ${EMB?'':OPT('file',T('Als bestand','As a file','Como ficheiro'),T('Een klein bestandje om door te sturen of te bewaren','A small file to send or keep','Um pequeno ficheiro para enviar ou guardar'))}
   ${OPT('code',T('Als tekstcode','As a text code','Como código'),T('Kopieer en plak, werkt overal','Copy and paste, works anywhere','Copia e cola, funciona sempre'))}</div><div id="sx"></div>`);
  const sx=bg.querySelector('#sx');
  bg.querySelector('.opts').onclick=async e=>{const b=e.target.closest('[data-s]');if(!b)return;const k=b.dataset.s;
