@@ -893,7 +893,8 @@ function vSet(){
 const enc=o=>'7MIN1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 const b64u=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const unb64=t=>JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/')))));
-const WEB=/^https?:$/.test(location.protocol)?location.origin+location.pathname:'';
+const EMB=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+const WEB=!EMB&&/^https?:$/.test(location.protocol)?location.origin+location.pathname:'';
 const payload=w=>{const cu={};w.items.forEach(i=>{if(D.custom[i.e])cu[i.e]=D.custom[i.e]});const c=structuredClone(w);delete c.id;return{v:1,from:ACCT?ACCT.name:'',w:c,cu}};
 const fileName=n=>(String(n).replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'workout')+'.7minutes.json';
 let INBOX=[];
@@ -908,7 +909,7 @@ function shareW(w){
  const bg=sheet(`"${w.name}" ${T('delen','share','partilhar')}`,`<div class="opts">
   ${CLOUD&&ACCT?OPT('user',T('Naar een andere gebruiker','To another user','Para outro utilizador'),T('Komt meteen binnen in hun app','Arrives straight in their app','Chega logo à app deles')):''}
   ${WEB?OPT('link',T('Link sturen','Send a link','Enviar ligação'),T('Via WhatsApp, Signal, mail… Opent direct in de app','Via WhatsApp, Signal, email… Opens straight in the app','Por WhatsApp, Signal, email… Abre logo na app')):''}
-  ${OPT('file',T('Als bestand','As a file','Como ficheiro'),T('Een klein bestandje om door te sturen of te bewaren','A small file to send or keep','Um pequeno ficheiro para enviar ou guardar'))}
+  ${EMB?'':OPT('file',T('Als bestand','As a file','Como ficheiro'),T('Een klein bestandje om door te sturen of te bewaren','A small file to send or keep','Um pequeno ficheiro para enviar ou guardar')))}
   ${OPT('code',T('Als tekstcode','As a text code','Como código'),T('Kopieer en plak, werkt overal','Copy and paste, works anywhere','Copia e cola, funciona sempre'))}</div><div id="sx"></div>`);
  const sx=bg.querySelector('#sx');
  bg.querySelector('.opts').onclick=async e=>{const b=e.target.closest('[data-s]');if(!b)return;const k=b.dataset.s;
